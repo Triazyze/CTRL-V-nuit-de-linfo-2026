@@ -15,8 +15,8 @@ async function bootstrap() {
   // Swagger : uniquement en dev -> http://localhost:3000/api/docs
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle('CTRL+C API')
-      .setDescription("API de l'équipe CTRL+C - Nuit de l'info")
+      .setTitle('CTRL+V API')
+      .setDescription("API de l'équipe CTRL+V - Nuit de l'info")
       .setVersion('1.0')
       .build();
     const document = SwaggerModule.createDocument(app, config);

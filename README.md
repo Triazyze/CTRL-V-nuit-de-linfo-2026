@@ -1,4 +1,4 @@
-# CTRL+C - Nuit de l'info 2026
+# CTRL+V - Nuit de l'info 2026
 
 > L'original, c'est nous.
 
@@ -20,9 +20,9 @@ Le premier démarrage installe les dépendances (quelques minutes). Ensuite, le 
 | API | http://localhost:3000/api |
 | Swagger (dev uniquement) | http://localhost:3000/api/docs |
 | pgAdmin | http://localhost:5050 (aucun identifiant) |
-| PostgreSQL | `localhost:5432` (utilisateur et base : `ctrlc`, sans mot de passe) |
+| PostgreSQL | `localhost:5432` (utilisateur et base : `ctrlv`, sans mot de passe) |
 
-En dev, il n'y a aucun mot de passe : PostgreSQL et pgAdmin ne sont accessibles que depuis ta machine (`127.0.0.1`). Dans pgAdmin, le serveur « CTRL+C (dev) » est déjà déclaré.
+En dev, il n'y a aucun mot de passe : PostgreSQL et pgAdmin ne sont accessibles que depuis ta machine (`127.0.0.1`). Dans pgAdmin, le serveur « CTRL+V (dev) » est déjà déclaré.
 
 Les dépendances sont installées dans `frontend/node_modules` et `backend/node_modules` (par Docker), ce qui permet à VS Code de trouver les types sans rien installer en local. **Ne lance pas `npm install` sur ta machine** : utilise `docker compose exec ...`, sinon les binaires (Linux / macOS) se mélangent.
 

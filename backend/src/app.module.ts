@@ -12,9 +12,9 @@ import { HealthController } from './health.controller';
         type: 'postgres' as const,
         host: config.get<string>('DB_HOST', 'localhost'),
         port: Number(config.get('DB_PORT', 5432)),
-        username: config.get<string>('DB_USER', 'ctrlc'),
+        username: config.get<string>('DB_USER', 'ctrlv'),
         password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>('DB_NAME', 'ctrlc'),
+        database: config.get<string>('DB_NAME', 'ctrlv'),
         // Les entités des modules sont chargées automatiquement
         autoLoadEntities: true,
         // true = les tables se créent/modifient toutes seules depuis les entités

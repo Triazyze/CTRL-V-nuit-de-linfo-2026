@@ -1,12 +1,12 @@
 {
   "Servers": {
     "1": {
-      "Name": "CTRL+C (dev)",
+      "Name": "CTRL+V (dev)",
       "Group": "Servers",
       "Host": "db",
       "Port": 5432,
       "MaintenanceDB": "postgres",
-      "Username": "ctrlc",
+      "Username": "ctrlv",
       "SSLMode": "prefer"
     }
   }

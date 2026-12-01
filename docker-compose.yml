@@ -1,13 +1,13 @@
 # DEV : hot reload front + back, PostgreSQL, pgAdmin. Rien à configurer.
 # Lancer :  docker compose up
-name: ctrlc-dev
+name: ctrlv-dev
 
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ctrlc
-      POSTGRES_DB: ctrlc
+      POSTGRES_USER: ctrlv
+      POSTGRES_DB: ctrlv
       # Dev : aucun mot de passe (accessible uniquement depuis ta machine, voir ports)
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
@@ -15,7 +15,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ctrlc -d ctrlc"]
+      test: ["CMD-SHELL", "pg_isready -U ctrlv -d ctrlv"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -47,8 +47,8 @@ services:
       PORT: "3000"
       DB_HOST: db
       DB_PORT: "5432"
-      DB_USER: ctrlc
-      DB_NAME: ctrlc
+      DB_USER: ctrlv
+      DB_NAME: ctrlv
       DB_SYNC: "true"
     ports:
       - "127.0.0.1:3000:3000"

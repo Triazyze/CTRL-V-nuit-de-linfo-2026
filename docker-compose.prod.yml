@@ -1,9 +1,9 @@
 # PROD : images buildées, sans Swagger ni pgAdmin, base non exposée.
 # Les valeurs viennent des secrets GitHub (injectés par la CI) :
 #   APP_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (+ DB_SYNC facultatif, true par défaut)
-# En local : APP_PORT=24817 POSTGRES_USER=ctrlc POSTGRES_PASSWORD=test POSTGRES_DB=ctrlc \
+# En local : APP_PORT=24817 POSTGRES_USER=ctrlv POSTGRES_PASSWORD=test POSTGRES_DB=ctrlv \
 #            docker compose -f docker-compose.prod.yml up -d --build
-name: ctrlc
+name: ctrlv
 
 services:
   db:
