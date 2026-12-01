@@ -1,12 +1,12 @@
 // Infos affichées dans les pages légales et sur la page « À propos ».
 export const legalInfo = {
   siteName: "CTRL+V - Nuit de l'info 2026",
-  siteUrl: 'https://A-COMPLETER.exemple.fr', // TODO : URL réelle du site
+  siteUrl: 'https://ctrlv-ndi-2026.julescorneille.fr',
 
   // Éditeur du site
-  publisherName: "L'équipe CTRL+V, représentée par A COMPLETER", // TODO : nom du responsable
-  publisherEmail: 'a-completer@exemple.fr', // TODO
-  publisherPhone: 'A COMPLETER', // TODO
+  publisherName: "L'équipe CTRL+V, représentée par Johann Valle",
+  publisherEmail: 'johann.valle@gmail.com',
+  publisherPhone: '06 95 95 48 86',
 
   // Hébergeur (OVH) — TODO : vérifier que c'est bien l'hébergeur du VPS ctrlV
   hostName: 'OVH SAS',
