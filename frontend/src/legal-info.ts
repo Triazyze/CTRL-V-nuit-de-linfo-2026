@@ -6,7 +6,6 @@ export const legalInfo = {
   // Éditeur du site
   publisherName: "L'équipe CTRL+V, représentée par Johann Valle",
   publisherEmail: 'johann.valle@gmail.com',
-  publisherPhone: '06 95 95 48 86',
 
   // Hébergeur (OVH) — TODO : vérifier que c'est bien l'hébergeur du VPS ctrlV
   hostName: 'OVH SAS',

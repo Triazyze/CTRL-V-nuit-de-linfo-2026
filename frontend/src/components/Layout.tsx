@@ -1,9 +1,40 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 
 export default function Layout() {
   return (
-    <main>
-      <Outlet />
-    </main>
+    <div className="flex min-h-svh flex-col">
+      <header className="relative z-10 flex h-20 shrink-0 items-center border-b border-nuit-cream/30 bg-nuit-night/50 px-4 backdrop-blur-sm sm:px-8">
+        <Link
+          to="/"
+          aria-label="Retour au menu principal"
+          title="Accueil"
+          className="flex h-14 w-14 items-center justify-center rounded-full border border-nuit-yellow text-nuit-yellow transition-colors hover:bg-nuit-yellow hover:text-nuit-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8">
+            <path d="m3 10 9-7 9 7" />
+            <path d="M5 9v11h14V9M9 20v-7h6v7" />
+          </svg>
+        </Link>
+        <span className="pointer-events-none absolute left-1/2 w-[calc(100%-8rem)] -translate-x-1/2 text-center font-serif text-base leading-tight text-nuit-cream sm:text-3xl">
+          Musée des réussites de l’humanité
+        </span>
+      </header>
+      <main className="flex min-h-0 flex-1 flex-col">
+        <Outlet />
+      </main>
+      <footer className="border-t border-nuit-cream/30 bg-nuit-night/50 px-4 py-5 text-center font-sans text-sm backdrop-blur-sm">
+        <nav aria-label="Informations du site" className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+          <Link className="linkFooter" to="/a-propos">
+            À propos
+          </Link>
+          <Link className="linkFooter" to="/confidentialite">
+            Confidentialité
+          </Link>
+          <Link className="linkFooter" to="/mentions-legales">
+            Mentions légales
+          </Link>
+        </nav>
+      </footer>
+    </div>
   );
 }
