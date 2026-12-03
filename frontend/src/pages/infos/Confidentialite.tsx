@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { legalInfo } from '../legal-info';
+import { legalInfo } from '../../legal-info';
 
 export default function Confidentialite() {
   return (
