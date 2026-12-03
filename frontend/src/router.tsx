@@ -15,12 +15,12 @@ import MiniJeu from '../jeux';
 
 // Une ligne par page : ajoute ta route ici.
 export const router = createBrowserRouter([
+  { path: '/jeux', element: <MiniJeu /> },
   {
     path: '/',
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
-      { path: 'jeux', element: <MiniJeu /> },
       { path: 'epoques', element: <EpochsHandoff /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
