@@ -21,7 +21,7 @@ export default function PinguGame({ mapRef, onExit }: PinguGameProps) {
   }, [onExit]);
 
   return (
-    <div ref={arenaRef} tabIndex={-1} aria-label="Zone de jeu de Pingu" className="pointer-events-none absolute inset-0 outline-none">
+    <div ref={arenaRef} tabIndex={-1} aria-label="Zone de jeu de Pingu" className="pointer-events-none absolute inset-0 z-0 outline-none">
       <PinguSprite ref={playerRef} className="absolute top-0 left-0 z-20 h-16 w-12 will-change-transform drop-shadow-lg" />
       <p className="sr-only">Flèches gauche et droite pour avancer, flèche haut pour sauter. Échap pour cacher Pingu.</p>
     </div>

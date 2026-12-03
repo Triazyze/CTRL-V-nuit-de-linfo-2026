@@ -41,7 +41,7 @@ export default function Layout() {
             onClick={() => setPinguPlaying((playing) => !playing)}
             className="absolute right-4 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-nuit-cyan bg-nuit-night/60 transition-colors hover:bg-nuit-cyan/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white sm:right-8"
           >
-            <PinguSprite className="h-10 w-[30px]" frame={isPinguPlaying ? 3 : 0} />
+            <PinguSprite className="h-15 w-25" frame={isPinguPlaying ? 3 : 0} />
           </button>
         )}
       </header>
