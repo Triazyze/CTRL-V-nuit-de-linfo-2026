@@ -25,3 +25,16 @@ body {
     var(--color-nuit-blue)
   ) fixed;
 }
+
+.linkFooter {
+  color: var(--color-nuit-cyan);
+}
+
+.linkFooter:hover {
+  color: var(--color-nuit-yellow);
+}
+
+.linkFooter:focus-visible {
+  outline: 2px solid var(--color-nuit-yellow);
+  outline-offset: 4px;
+}
