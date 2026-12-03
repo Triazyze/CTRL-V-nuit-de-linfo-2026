@@ -21,7 +21,7 @@
 
   position: relative;
   isolation: isolate; /* le décor (z-index -1) reste dans la salle */
-  min-height: 100vh;
+  flex: 1; /* remplit l'espace entre le header et le footer du Layout (pas 100vh, sinon ça déborde) */
   box-sizing: border-box;
   padding: 2rem 1.5rem;
   display: flex;

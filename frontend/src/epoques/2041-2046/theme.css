@@ -83,8 +83,34 @@
   animation: d2041-balise 2.4s infinite steps(1);
 }
 
+/* Néon publicitaire : au centre de la vitre, entre les deux colonnes de cadres, sous le titre */
 .d2041__pub {
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.6em 1.2em;
+  border: 3px solid var(--neon-2);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.5vw, 24px);
+  white-space: nowrap;
+  color: var(--neon-2);
+  text-shadow:
+    0 0 4px var(--neon-2),
+    0 0 14px var(--neon-2);
+  box-shadow:
+    0 0 14px var(--neon-2),
+    inset 0 0 14px rgb(255 43 214 / 0.4);
   animation: d2041-pub 7s infinite;
+}
+
+.d2041__pub-slogan {
+  font-size: 0.55em;
+  letter-spacing: 0.15em;
 }
 
 /* Smog qui dérive lentement */
@@ -135,9 +161,9 @@
     linear-gradient(#0a0c14 0 14px, rgb(0 229 255 / 0.35) 14px 15px, transparent 15px),
     repeating-linear-gradient(
       90deg,
-      transparent 0 calc(25% - 7px),
-      #0a0c14 calc(25% - 7px) calc(25% - 1px),
-      rgb(0 229 255 / 0.25) calc(25% - 1px) 25%
+      transparent 0 calc(33.333% - 7px),
+      #0a0c14 calc(33.333% - 7px) calc(33.333% - 1px),
+      rgb(0 229 255 / 0.25) calc(33.333% - 1px) 33.333%
     );
 }
 
@@ -402,6 +428,220 @@
   }
   100% {
     transform: none;
+  }
+}
+
+/* =====================================================================
+ * DISPOSITION EN CARRÉ (2 × 2), FLOTTEMENT ET FAISCEAU
+ * ===================================================================== */
+
+/* 2 colonnes au lieu de 4 : les cadres forment un carré, écartés pour laisser le néon
+   visible entre eux. Écartement : régler column-gap (35vw = 35 % de la largeur de l'écran). */
+.epoque-2041 .salle__mur {
+  max-width: none;
+  grid-template-columns: repeat(2, clamp(220px, 22vw, 340px));
+  justify-content: center;
+  column-gap: 35vw;
+  row-gap: 1rem;
+}
+
+/* écrans étroits : pas la place pour un si grand écart */
+@media (max-width: 1000px) {
+  .epoque-2041 .salle__mur {
+    column-gap: 2rem;
+  }
+}
+
+/* mobile : une seule colonne */
+@media (max-width: 600px) {
+  .epoque-2041 .salle__mur {
+    grid-template-columns: minmax(0, 340px);
+  }
+}
+
+.epoque-2041 .holo__ecran {
+  aspect-ratio: 16 / 10;
+}
+
+.epoque-2041 .holo__resume {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ---------- Plein écran sans scroll (écrans d'ordinateur) ----------
+ * La salle prend exactement la hauteur entre le header (80px) et le footer (61px) du Layout,
+ * et les cadres se partagent cette hauteur : l'image s'étire ou se réduit pour que tout tienne.
+ * Si le header ou le footer change de taille, ajuster --hauteur-layout.
+ */
+@media (min-width: 700px) and (min-height: 480px) {
+  .epoque-2041.salle {
+    --hauteur-layout: 141px;
+    flex: none;
+    height: calc(100svh - var(--hauteur-layout));
+    overflow: hidden;
+    padding: 0.75rem 1.5rem;
+    gap: 0.5rem;
+  }
+
+  .epoque-2041 .salle__entete h1 {
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+  }
+
+  .epoque-2041 .salle__entete p {
+    margin-top: 0.25rem;
+  }
+
+  .epoque-2041 .salle__mur {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .epoque-2041 .salle__mur > li {
+    min-height: 0;
+    display: flex;
+  }
+
+  .epoque-2041 .holo-socle {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .epoque-2041 .holo-flotte {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    padding-top: 10px; /* place pour le flottement vers le haut */
+  }
+
+  .epoque-2041 .holo {
+    min-height: 0;
+    padding: 0.6rem;
+    gap: 0.4rem;
+  }
+
+  /* l'image prend toute la hauteur restante du cadre */
+  .epoque-2041 .holo__ecran {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .epoque-2041 .holo__ecran img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .epoque-2041 .holo__titre {
+    font-size: 1rem;
+  }
+
+  /* résumé et "ouvrir le dossier" : seulement dans la pop-up, faute de place */
+  .epoque-2041 .holo__resume,
+  .epoque-2041 .holo__action {
+    display: none;
+  }
+
+  .epoque-2041 .holo-faisceau {
+    flex: none;
+    height: 50px;
+    margin-top: -10px;
+  }
+}
+
+.holo-socle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Le panneau monte et descend doucement ; le faisceau, lui, reste au sol */
+.holo-flotte {
+  position: relative;
+  z-index: 1; /* le panneau passe devant le haut du faisceau */
+  width: 100%;
+  animation: holo-flottement 6s ease-in-out infinite;
+  animation-delay: calc(var(--delai) * -1);
+}
+
+/* L'apparition part du bas, comme si le faisceau construisait l'hologramme */
+.holo {
+  transform-origin: bottom center;
+}
+
+.holo-faisceau {
+  display: block;
+  width: 92%;
+  height: 90px;
+  margin-top: -14px; /* le haut du faisceau glisse sous le panneau */
+  overflow: visible;
+  pointer-events: none;
+}
+
+.holo-faisceau__cone {
+  animation: holo-faisceau-vibre 3.2s ease-in-out infinite;
+  animation-delay: var(--delai);
+}
+
+.holo-faisceau__arete {
+  stroke: #00e5ff;
+  stroke-width: 0.5;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+
+.holo-faisceau__particule {
+  fill: #eaffff;
+  opacity: 0;
+  animation: holo-particule linear infinite;
+}
+
+/* Au survol, le faisceau s'intensifie */
+.holo-socle:has(.holo:hover, .holo:focus-visible) .holo-faisceau__cone {
+  filter: brightness(1.6);
+}
+
+@keyframes holo-flottement {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes holo-faisceau-vibre {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.6;
+  }
+  54% {
+    opacity: 1;
+  }
+}
+
+@keyframes holo-particule {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
   }
 }
 
