@@ -1,41 +1,47 @@
 import type { Invention } from '../../musee/types';
-// Pour une image : mets le fichier dans ./images/ puis
-// import imgExemple from './images/exemple.jpg';  et  image: imgExemple,
+// Pour une image : mets le fichier dans frontend/public/ puis  image: '/nom-du-fichier.png',
 
 /** Les 4 inventions de la salle 2041-2046. */
 export const inventions2041: Invention[] = [
   {
-    id: 'Tentacule de lavage',
-    nom: 'Tentacule de lavage',
-    annee: 2042,
-    inventeur: 'FUNAKI Kaito',
-    image: '/toiletteTentacules.png', // fichier dans frontend/public/
-    resume: 'Un cube rempli de tentacule méchanique qui vont te caresser la peau et nettoyer tout impureté dans ton corps.',
-    description: 'Les tentacules utilise de la chair de poulpe travaillé pour être aussi résistante que du cuir mais qui garde son gluant naturelle.\n\nUne huile thérapeutique et enduite régulièrement sur les tentacule grace à une capsule de gaz acheté dans les supermarchés.',
-    anecdote: 'heu je n\'ai pas envi d\'en parler ....',
-  },
-  {
     id: 'BS',
-    nom: 'Balayeuse spatial',
-    annee: 2043,
+    nom: 'Balayeuse spatiale',
+    annee: 2042,
     inventeur: 'SANA Xecasp',
     image: '/trouNoir.png', // fichier dans frontend/public/
-    resume: 'Récupère les bocaux pollué situé dans l’espace pour les broyaux dans ses aspirateurs spatiaux.',
-    description: 'Un trou noir artificielle est contenue dans ses robts pour détruire tout ce qui est aspiré\n\nUne IA détecte toute collision potentiels',
+    resume: 'Récupère les bocaux pollués situés dans l’espace pour les broyer dans ses aspirateurs spatiaux.',
+    description:
+      'Un trou noir artificiel est contenu dans ses robots pour détruire tout ce qui est aspiré.\n\nUne IA détecte toute collision potentielle.',
     anecdote: 'Si jamais un de ces robots se brise, c’est la fin.',
   },
   {
-    id: 'invention-3',
-    nom: 'Invention n°3',
+    id: 'NPG',
+    nom: 'Poudrantan',
     annee: 2044,
-    resume: 'À compléter.',
-    description: 'À compléter.',
+    inventeur: 'DALLAS Korben',
+    resume: 'Un plat déjà préparé : il suffit de le mettre dans le micro-ondes à eau.',
+    description:
+      'Simple, rapide, efficace.\n\nJuste des ingrédients nocifs pour la santé qui produisent un super plat.',
+    anecdote: '4 éléments : le vent, le feu, l’air, la terre… et le 5e, c’est l’amour.',
   },
   {
-    id: 'invention-4',
-    nom: 'Invention n°4',
+    id: 'CC',
+    nom: 'Couteau de cuisine',
     annee: 2045,
-    resume: 'À compléter.',
-    description: 'À compléter.',
+    inventeur: 'LUCAS George',
+    resume: 'Une lame de cuisine pour les maîtres du Jeudi.',
+    description:
+      'Un couteau laser qui cuit la nourriture en même temps qu’on la coupe.\n\nPermet de changer de mode de cuisson pour frire ou cuire.',
+    anecdote: 'Que la faim soit avec toi.',
+  },
+  {
+    id: '3 coquillage',
+    nom: '3 coquillages',
+    annee: 2046,
+    inventeur: 'BRAMBILLA Marco',
+    resume: 'Je ne sais pas si vous êtes au courant, mais il n’y a plus de papier toilette.',
+    description:
+      'AHAHAHA, il ne sait pas se servir des 3 coquillages !\n\nMerci beaucoup, casse-couille, putain de saloperie de machine à la noix !',
+    anecdote: 'À quoi servent les coquillages ?',
   },
 ];
