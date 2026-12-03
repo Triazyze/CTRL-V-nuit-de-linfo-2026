@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router-dom';
 import Layout from './components/Layout';
 import APropos from './pages/infos/APropos';
 import Confidentialite from './pages/infos/Confidentialite';
-import EpochsHandoff from './pages/EpochsHandoff';
 import Home from './pages/Home';
 
 import Salle2026 from './pages/2026-2031';
@@ -19,7 +18,6 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
-      { path: 'epoques', element: <EpochsHandoff /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
