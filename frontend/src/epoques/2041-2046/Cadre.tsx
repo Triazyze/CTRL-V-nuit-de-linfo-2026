@@ -9,10 +9,10 @@ function codeArchive(id: string) {
 }
 
 /**
- * Cadre 2036-2046 : panneau holographique en verre.
+ * Cadre 2041-2046 : panneau holographique en verre.
  * Coins lumineux, lignes de balayage sur l'image, apparition "matérialisée", glitch au survol.
  */
-export default function Cadre2036({ invention, onClick }: CadreProps) {
+export default function Cadre2041({ invention, onClick }: CadreProps) {
   const code = codeArchive(invention.id);
   // décalage propre à chaque cadre, pour qu'ils ne clignotent pas tous en même temps
   const style = { '--delai': `${(code % 1000) / 250}s` } as CSSProperties;

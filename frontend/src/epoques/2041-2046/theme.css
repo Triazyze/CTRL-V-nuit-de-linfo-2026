@@ -1,10 +1,10 @@
 /* =====================================================================
- * Thème 2036-2046 : futur dystopique, néons, hologrammes.
- * Tout est préfixé par .epoque-2036 (ou .d2036 / .holo) pour ne pas
+ * Thème 2041-2046 : futur dystopique, néons, hologrammes.
+ * Tout est préfixé par .epoque-2041 (ou .d2041 / .holo) pour ne pas
  * déborder sur les autres salles.
  * ===================================================================== */
 
-.epoque-2036 {
+.epoque-2041 {
   --musee-fond: #05060f;
   --musee-texte: #d6f4ff;
   --musee-accent: #00e5ff;
@@ -16,7 +16,7 @@
 
 /* ---------- En-tête et navigation ---------- */
 
-.epoque-2036 .salle__entete h1 {
+.epoque-2041 .salle__entete h1 {
   text-transform: uppercase;
   letter-spacing: 0.3em;
   color: #eafcff;
@@ -25,7 +25,7 @@
     0 0 24px rgb(0 229 255 / 0.6);
 }
 
-.epoque-2036 .salle__entete p {
+.epoque-2041 .salle__entete p {
   margin: 0.5rem 0 0;
   font-family: var(--mono);
   font-size: 0.9rem;
@@ -33,7 +33,7 @@
   color: var(--neon-2);
 }
 
-.epoque-2036 .salle__nav a {
+.epoque-2041 .salle__nav a {
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -44,8 +44,8 @@
   backdrop-filter: blur(4px);
 }
 
-.epoque-2036 .salle__nav a:hover,
-.epoque-2036 .salle__nav a:focus-visible {
+.epoque-2041 .salle__nav a:hover,
+.epoque-2041 .salle__nav a:focus-visible {
   box-shadow: 0 0 12px var(--musee-accent);
 }
 
@@ -53,18 +53,18 @@
  * DÉCOR
  * ===================================================================== */
 
-.d2036 {
+.d2041 {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.d2036 > * {
+.d2041 > * {
   position: absolute;
 }
 
 /* Ciel : nuit polluée, lueur toxique à l'horizon */
-.d2036__ciel {
+.d2041__ciel {
   inset: 0;
   background:
     radial-gradient(ellipse 80% 40% at 70% 75%, rgb(255 90 40 / 0.35), transparent 70%),
@@ -72,50 +72,50 @@
     linear-gradient(#030312 0%, #120a2a 45%, #3a1438 75%, #5a2030 100%);
 }
 
-.d2036__ville {
+.d2041__ville {
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.d2036__balise {
+.d2041__balise {
   fill: #ff3040;
-  animation: d2036-balise 2.4s infinite steps(1);
+  animation: d2041-balise 2.4s infinite steps(1);
 }
 
-.d2036__pub {
-  animation: d2036-pub 7s infinite;
+.d2041__pub {
+  animation: d2041-pub 7s infinite;
 }
 
 /* Smog qui dérive lentement */
-.d2036__smog {
+.d2041__smog {
   inset: -10% -20%;
   background:
     radial-gradient(ellipse 40% 20% at 30% 60%, rgb(180 120 160 / 0.25), transparent 70%),
     radial-gradient(ellipse 50% 25% at 75% 70%, rgb(200 140 90 / 0.2), transparent 70%),
     linear-gradient(transparent 55%, rgb(60 30 50 / 0.5) 100%);
   filter: blur(20px);
-  animation: d2036-smog 40s ease-in-out infinite alternate;
+  animation: d2041-smog 40s ease-in-out infinite alternate;
 }
 
 /* Véhicules volants : un point lumineux avec une traînée */
-.d2036__vehicule {
+.d2041__vehicule {
   left: -10%;
   width: 60px;
   height: 2px;
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9));
   box-shadow: 0 0 8px #fff;
-  animation: d2036-vol linear infinite;
+  animation: d2041-vol linear infinite;
 }
 
-.d2036__vehicule--retour {
+.d2041__vehicule--retour {
   background: linear-gradient(270deg, transparent, rgb(255 60 60 / 0.9));
   box-shadow: 0 0 8px #ff3c3c;
   animation-direction: reverse;
 }
 
 /* Pluie fine sur la vitre */
-.d2036__pluie {
+.d2041__pluie {
   inset: 0;
   background: repeating-linear-gradient(
     105deg,
@@ -123,11 +123,11 @@
     rgb(160 210 255 / 0.07) 9px 10px
   );
   background-size: 300px 300px;
-  animation: d2036-pluie 0.6s linear infinite;
+  animation: d2041-pluie 0.6s linear infinite;
 }
 
 /* La baie vitrée : montants verticaux, traverse haute, reflet en diagonale */
-.d2036__vitre {
+.d2041__vitre {
   inset: 0;
   background:
     linear-gradient(115deg, transparent 25%, rgb(255 255 255 / 0.05) 35%, transparent 42%),
@@ -142,7 +142,7 @@
 }
 
 /* Sol du musée devant la baie, avec un liseré lumineux */
-.d2036__sol {
+.d2041__sol {
   left: 0;
   right: 0;
   bottom: 0;
@@ -153,7 +153,7 @@
   box-shadow: 0 -20px 60px rgb(0 229 255 / 0.12);
 }
 
-@keyframes d2036-balise {
+@keyframes d2041-balise {
   0%,
   60% {
     opacity: 1;
@@ -164,7 +164,7 @@
   }
 }
 
-@keyframes d2036-pub {
+@keyframes d2041-pub {
   0%,
   100% {
     opacity: 0.9;
@@ -186,19 +186,19 @@
   }
 }
 
-@keyframes d2036-smog {
+@keyframes d2041-smog {
   to {
     transform: translateX(8%);
   }
 }
 
-@keyframes d2036-vol {
+@keyframes d2041-vol {
   to {
     transform: translateX(120vw);
   }
 }
 
-@keyframes d2036-pluie {
+@keyframes d2041-pluie {
   to {
     background-position: -80px 300px;
   }
@@ -315,7 +315,7 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--neon-2);
-  animation: d2036-balise 1.6s infinite steps(1);
+  animation: d2041-balise 1.6s infinite steps(1);
 }
 
 .holo__titre {
@@ -409,7 +409,7 @@
  * POP-UP aux couleurs de l'époque
  * ===================================================================== */
 
-.epoque-2036 .fiche {
+.epoque-2041 .fiche {
   border: 1px solid var(--musee-accent);
   border-radius: 0;
   box-shadow:
@@ -417,40 +417,40 @@
     inset 0 0 60px rgb(0 229 255 / 0.06);
 }
 
-.epoque-2036 .fiche::backdrop {
+.epoque-2041 .fiche::backdrop {
   background: rgb(2 4 12 / 0.75);
   backdrop-filter: blur(4px);
 }
 
-.epoque-2036 .fiche h2 {
+.epoque-2041 .fiche h2 {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   text-shadow: 0 0 10px rgb(0 229 255 / 0.6);
 }
 
-.epoque-2036 .fiche__meta {
+.epoque-2041 .fiche__meta {
   font-family: var(--mono);
   letter-spacing: 0.1em;
 }
 
-.epoque-2036 .fiche__anecdote {
+.epoque-2041 .fiche__anecdote {
   border-left-color: var(--neon-2);
   background: rgb(255 43 214 / 0.06);
 }
 
-.epoque-2036 .fiche__anecdote strong {
+.epoque-2041 .fiche__anecdote strong {
   color: var(--neon-2);
 }
 
 /* ---------- Accessibilité : on coupe les animations si demandé ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .epoque-2036 *,
-  .epoque-2036 *::after,
-  .epoque-2036 *::before {
+  .epoque-2041 *,
+  .epoque-2041 *::after,
+  .epoque-2041 *::before {
     animation: none !important;
   }
-  .d2036__vehicule {
+  .d2041__vehicule {
     display: none;
   }
 }

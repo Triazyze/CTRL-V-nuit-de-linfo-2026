@@ -1,5 +1,5 @@
 /**
- * Décor 2036-2046 : une baie vitrée donnant sur une mégapole dystopique.
+ * Décor 2041-2046 : une baie vitrée donnant sur une mégapole dystopique.
  * Tout est généré (SVG + CSS), aucune image à charger.
  *
  * Couches, de l'arrière vers l'avant :
@@ -74,7 +74,7 @@ function Rangee({ immeubles, couleur }: { immeubles: Immeuble[]; couleur: string
                 stroke={couleur}
                 strokeWidth={2}
               />
-              <circle className="d2036__balise" cx={im.x + im.largeur / 2} cy={H - im.hauteur - 30} r={2.5} />
+              <circle className="d2041__balise" cx={im.x + im.largeur / 2} cy={H - im.hauteur - 30} r={2.5} />
             </>
           )}
         </g>
@@ -83,14 +83,14 @@ function Rangee({ immeubles, couleur }: { immeubles: Immeuble[]; couleur: string
   );
 }
 
-export default function Decor2036() {
+export default function Decor2041() {
   return (
-    <div className="d2036">
-      <div className="d2036__ciel" />
+    <div className="d2041">
+      <div className="d2041__ciel" />
 
-      <svg className="d2036__ville" viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="xMidYMax slice">
+      <svg className="d2041__ville" viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="xMidYMax slice">
         <defs>
-          <filter id="d2036-halo" x="-50%" y="-50%" width="200%" height="200%">
+          <filter id="d2041-halo" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="6" result="flou" />
             <feMerge>
               <feMergeNode in="flou" />
@@ -102,7 +102,7 @@ export default function Decor2036() {
         <Rangee immeubles={LOIN} couleur="#1b1236" />
 
         {/* Panneau publicitaire géant */}
-        <g className="d2036__pub" filter="url(#d2036-halo)">
+        <g className="d2041__pub" filter="url(#d2041-halo)">
           <rect x={1060} y={330} width={230} height={70} fill="none" stroke="#ff2bd6" strokeWidth={3} />
           <text x={1175} y={362} textAnchor="middle" fill="#ff2bd6" fontSize={22} fontFamily="monospace">
             AIR PUR · 42€/h
@@ -116,15 +116,15 @@ export default function Decor2036() {
         <Rangee immeubles={PROCHE} couleur="#06050d" />
       </svg>
 
-      <div className="d2036__smog" />
+      <div className="d2041__smog" />
 
-      <div className="d2036__vehicule" style={{ top: '22%', animationDuration: '26s' }} />
-      <div className="d2036__vehicule d2036__vehicule--retour" style={{ top: '31%', animationDuration: '38s' }} />
-      <div className="d2036__vehicule" style={{ top: '15%', animationDuration: '50s', animationDelay: '-20s' }} />
+      <div className="d2041__vehicule" style={{ top: '22%', animationDuration: '26s' }} />
+      <div className="d2041__vehicule d2041__vehicule--retour" style={{ top: '31%', animationDuration: '38s' }} />
+      <div className="d2041__vehicule" style={{ top: '15%', animationDuration: '50s', animationDelay: '-20s' }} />
 
-      <div className="d2036__pluie" />
-      <div className="d2036__vitre" />
-      <div className="d2036__sol" />
+      <div className="d2041__pluie" />
+      <div className="d2041__vitre" />
+      <div className="d2041__sol" />
     </div>
   );
 }

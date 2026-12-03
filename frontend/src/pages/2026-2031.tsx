@@ -1,4 +1,4 @@
-import { epoque2026 } from '../epoques/2026-2036';
+import { epoque2026 } from '../epoques/2026-2031';
 import SalleMusee from '../musee/SalleMusee';
 
 export default function Salle2026() {
