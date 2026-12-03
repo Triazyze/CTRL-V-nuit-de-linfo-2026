@@ -9,30 +9,30 @@ export const inventions2036: Invention[] = [
     annee: 2040,
     inventeur: 'FUNAKI Kaito',
     image: '/toiletteTentacules.png', // fichier dans frontend/public/
-    resume: 'Un cube rempli de tentacule méchanique qui vont te caresser la peau et nettoyer tout impureté dans ton corps.',
+    resume: 'Un cube rempli de tentacules mécaniques qui vont te caresser la peau et nettoyer toutes les impuretés de ton corps.',
     description:
-      'Les tentacules utilise de la chair de poulpe travaillé pour être aussi résistante que du cuir mais qui garde son gluant naturelle.\n\nUne huile thérapeutique et enduite régulièrement sur les tentacule grace à une capsule de gaz acheté dans les supermarchés',
-    anecdote: 'heu je n’ai pas envi d’en parler ....',
+      'Les tentacules utilisent de la chair de poulpe travaillée pour être aussi résistante que du cuir, tout en gardant son côté gluant naturel.\n\nUne huile thérapeutique est régulièrement enduite sur les tentacules grâce à une capsule de gaz achetée au supermarché.',
+    anecdote: 'Heu… je n’ai pas envie d’en parler…',
   },
   {
     id: 'TGP',
-    nom: 'Tartineurs grille pain',
+    nom: 'Tartineur grille-pain',
     annee: 2039,
     inventeur: 'NIPA Grelil',
-    resume: 'Pour un petit déjeuner parfait.',
+    resume: 'Pour un petit-déjeuner parfait.',
     description:
-      'Réchauffe le beurre et cuit ta tartine en même temps pour gagner du temps\n\nNe s’arrête pas de chauffer si on ne l’éteint pas',
+      'Réchauffe le beurre et cuit ta tartine en même temps pour gagner du temps.\n\nNe s’arrête pas de chauffer si on ne l’éteint pas.',
     anecdote: 'Peut carboniser ta tartine et ta main.',
   },
   {
     id: 'VAPA',
-    nom: 'Ventilateurs aspirant de pollution atmosphérique',
+    nom: 'Ventilateur aspirant de pollution atmosphérique',
     annee: 2040,
     inventeur: 'SANA Xecasp',
-    resume: 'PLus besoin de faire attention aux réchauffement climatique.',
+    resume: 'Plus besoin de faire attention au réchauffement climatique.',
     description:
-      'Filtre l’air en l’aspirant et le rejette plus pur\n\nMet toute les impuretés dans des bocaux en verre qui sont envoyé dans l’espace',
-    anecdote: 'Nettoyé la planète pour mieux polluer l’espace.',
+      'Filtre l’air en l’aspirant et le rejette plus pur.\n\nMet toutes les impuretés dans des bocaux en verre qui sont envoyés dans l’espace.',
+    anecdote: 'Nettoyer la planète pour mieux polluer l’espace.',
   },
   {
     id: 'SR',
@@ -41,7 +41,7 @@ export const inventions2036: Invention[] = [
     inventeur: 'BRAUN Li',
     resume: 'Un cafard grossi scientifiquement.',
     description:
-      'Il les grossissent pour qu’ils fasse la taille d’un boeuf et pour avoir plus de viande\n\nSérieusement faite pas ça…',
-    anecdote: 'Qu’est ce que c’est que ça.',
+      'Ils les font grossir jusqu’à la taille d’un bœuf pour avoir plus de viande.\n\nSérieusement, ne faites pas ça…',
+    anecdote: 'Qu’est-ce que c’est que ça ?',
   },
 ];
