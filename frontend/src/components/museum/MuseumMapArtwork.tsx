@@ -3,8 +3,8 @@ export default function MuseumMapArtwork() {
   return (
     <svg
       className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 1000 650"
-      preserveAspectRatio="xMidYMid meet"
+      viewBox="0 0 1600 650"
+      preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
     >
@@ -16,28 +16,31 @@ export default function MuseumMapArtwork() {
       </defs>
 
       <g className="fill-none stroke-nuit-cream/80 stroke-[5px] [stroke-linejoin:round]">
-        <rect x="60" y="35" width="880" height="570" rx="26" />
-        <rect x="75" y="50" width="850" height="540" rx="15" className="stroke-nuit-cream/35 stroke-2" />
+        <rect data-pingu-floor="" data-pingu-surface="bottom" x="30" y="35" width="1540" height="570" rx="26" />
+        <rect x="45" y="50" width="1510" height="540" rx="15" className="stroke-nuit-cream/35 stroke-2" />
 
-        <rect x="100" y="180" width="200" height="290" />
-        <rect x="700" y="180" width="200" height="290" />
-        <rect x="400" y="60" width="200" height="65" />
-        <rect x="400" y="525" width="200" height="65" />
+        <rect data-pingu-surface="bottom" x="80" y="180" width="260" height="290" />
+        <rect data-pingu-surface="bottom" x="340" y="180" width="235" height="290" />
+        <rect data-pingu-surface="bottom" x="1025" y="180" width="235" height="290" />
+        <rect data-pingu-surface="bottom" x="1260" y="180" width="260" height="290" />
+        <rect x="690" y="60" width="220" height="65" />
+        <rect data-pingu-surface="bottom" x="690" y="525" width="220" height="65" />
 
         <rect
-          x="300"
+          data-pingu-surface="bottom"
+          x="575"
           y="125"
-          width="400"
+          width="450"
           height="400"
           fill="url(#museum-wall-light)"
           className="stroke-nuit-yellow stroke-[7px]"
         />
-        <rect x="315" y="140" width="370" height="370" className="stroke-nuit-cream/60 stroke-2" />
+        <rect x="590" y="140" width="420" height="370" className="stroke-nuit-cream/60 stroke-2" />
       </g>
 
-      <circle cx="500" cy="548" r="5" className="fill-nuit-cyan" />
+      <circle cx="800" cy="548" r="5" className="fill-nuit-cyan" />
       <text
-        x="500"
+        x="800"
         y="574"
         textAnchor="middle"
         className="fill-nuit-white font-sans text-[14px] tracking-[2px]"
