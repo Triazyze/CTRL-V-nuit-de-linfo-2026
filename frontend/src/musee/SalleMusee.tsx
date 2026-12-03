@@ -39,7 +39,6 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
 
       <nav className="salle__nav" aria-label="Changer de salle">
         {precedente ? <Link to={precedente.chemin}>← {precedente.titre}</Link> : <span />}
-        <Link to="/">Accueil</Link>
         {suivante ? <Link to={suivante.chemin}>{suivante.titre} →</Link> : <span />}
       </nav>
 
