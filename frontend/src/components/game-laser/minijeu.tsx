@@ -2,7 +2,8 @@ import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  avancerCombat, creerCombat, dessinerCombat, nomArme, preparerSalleCombat, tirerJoueur, vieMax, type Arme,
+  avancerCombat, creerCombat, dessinerCombat, nomArme, preparerSalleCombat, salleTerminee, spritesArmes,
+  tirerJoueur, vieMax, type Arme, type ImagesArmes,
 } from './combat';
 import { vieBossMax, type Boss } from './boss';
 
@@ -100,10 +101,43 @@ function franchitPorte(porte: Porte, x: number, y: number) {
   }
 }
 
+function dessinerPorte(contexte: CanvasRenderingContext2D, porte: Porte, progression: number) {
+  const longueur = Math.max(porte.largeur, porte.hauteur);
+  const demiLongueur = longueur / 2;
+  const panneau = (demiLongueur - 7) * (1 - progression);
+
+  contexte.save();
+  contexte.translate(porte.x + porte.largeur / 2, porte.y + porte.hauteur / 2);
+  if (porte.largeur < porte.hauteur) contexte.rotate(Math.PI / 2);
+
+  contexte.fillStyle = '#091621';
+  contexte.fillRect(-demiLongueur, -12, longueur, 24);
+
+  if (panneau > 1) {
+    contexte.fillStyle = '#64788b';
+    contexte.fillRect(-demiLongueur + 7, -9, panneau, 18);
+    contexte.fillRect(demiLongueur - 7 - panneau, -9, panneau, 18);
+
+    if (panneau > 10) {
+      contexte.fillStyle = '#dceafa';
+      contexte.fillRect(-demiLongueur + 3 + panneau, -3, 3, 6);
+      contexte.fillRect(demiLongueur - 6 - panneau, -3, 3, 6);
+    }
+  }
+
+  contexte.fillStyle = porte.couleur;
+  contexte.fillRect(-demiLongueur, -12, 7, 24);
+  contexte.fillRect(demiLongueur - 7, -12, 7, 24);
+  contexte.fillStyle = progression === 1 ? '#70f1ce' : '#ff956f';
+  contexte.fillRect(-demiLongueur + 7, 9, longueur - 14, 3);
+  contexte.restore();
+}
+
 export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [partie, setPartie] = useState(0);
   const [vie, setVie] = useState(vieMax);
+  const [portesOuvertes, setPortesOuvertes] = useState(false);
   const [arme, setArme] = useState<Arme>('standard');
   const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'vie' | 'phase'> | null>(null);
   const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number } | null>(null);
@@ -115,6 +149,12 @@ export default function MiniJeu() {
     if (!canvas || !contexte) return;
 
     const combat = creerCombat(largeur, hauteur);
+    const images: ImagesArmes = {};
+    for (const arme of ['pompe', 'laser'] as const) {
+      const image = new Image();
+      image.src = spritesArmes[arme].url;
+      images[arme] = image;
+    }
 
     const touches = new Set<string>();
     let x = centreX;
@@ -127,6 +167,7 @@ export default function MiniJeu() {
     let trancheBoss = 0;
     let salleBoss = tirerSalleBoss(trancheBoss);
     let portes = genererPortes();
+    let ouverturePortes = 0;
     let effetActif: Effet | undefined;
     let finEffet = 0;
     let minuterie: number | undefined;
@@ -178,15 +219,14 @@ export default function MiniJeu() {
       }
 
       for (const porte of portes) {
-        contexte.fillStyle = combat.boss ? '#6d7787' : porte.couleur;
-        contexte.fillRect(porte.x, porte.y, porte.largeur, porte.hauteur);
+        dessinerPorte(contexte, porte, ouverturePortes);
       }
 
       contexte.fillStyle = '#edf7fc';
       contexte.font = '16px sans-serif';
       contexte.fillText(`Salle ${salle}`, 16, 28);
 
-      dessinerCombat(contexte, combat);
+      dessinerCombat(contexte, combat, images);
       contexte.fillStyle = combat.temps < combat.invulnerableJusqua ? '#ffb8a8' : '#70f1ce';
       contexte.fillRect(x, y, tailleJoueur, tailleJoueur);
     };
@@ -272,9 +312,11 @@ export default function MiniJeu() {
       x += vitesseX * secondes;
       y += vitesseY * secondes;
 
-      if (!combat.boss && portes.some((porte) => franchitPorte(porte, x, y))) {
+      if (ouverturePortes === 1 && portes.some((porte) => franchitPorte(porte, x, y))) {
         salle += 1;
         portes = genererPortes();
+        ouverturePortes = 0;
+        setPortesOuvertes(false);
         const estSalleBoss = salle === salleBoss;
 
         if (estSalleBoss) {
@@ -311,6 +353,11 @@ export default function MiniJeu() {
 
       if (combat.arme !== armeAvant) setArme(combat.arme);
       if (combat.boss?.vie !== vieBossAvant) afficherBoss();
+
+      if (salleTerminee(combat) && ouverturePortes < 1) {
+        ouverturePortes = Math.min(1, ouverturePortes + secondes * 4);
+        if (ouverturePortes === 1) setPortesOuvertes(true);
+      }
 
       if (combat.vie !== vieAvant) {
         setVie(combat.vie);
@@ -352,6 +399,7 @@ export default function MiniJeu() {
   function rejouer() {
     setVie(vieMax);
     setSubitDegats(false);
+    setPortesOuvertes(false);
     setArme('standard');
     setBossAffiche(null);
     setPartie((numero) => numero + 1);
@@ -364,7 +412,13 @@ export default function MiniJeu() {
         <h1>Mémoire 2046</h1>
         <div className="infos-jeu">
           <span className="vie-jeu">Vie {vie}/{vieMax}</span>
-          <span className="arme-jeu" role="status">{nomArme(arme)}</span>
+          <span className="arme-jeu" role="status">
+            {arme !== 'standard' && <img src={spritesArmes[arme].url} alt="" />}
+            {nomArme(arme)}
+          </span>
+          <span className="portes-jeu" data-ouvertes={portesOuvertes} role="status">
+            {portesOuvertes ? 'Portes ouvertes' : 'Portes verrouillées'}
+          </span>
           <div className="effet-jeu">
             <span role="status">
               {effetAffiche
@@ -389,7 +443,6 @@ export default function MiniJeu() {
                 <span>Phase {bossAffiche.phase}/3 · {attaquesBoss[bossAffiche.phase - 1]}</span>
               </div>
               <progress max={vieBossMax} value={bossAffiche.vie} aria-label="Vie du boss" />
-              <span>Portes verrouillées</span>
             </div>
           )}
           {vie === 0 && (
