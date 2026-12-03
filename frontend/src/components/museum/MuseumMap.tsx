@@ -1,0 +1,22 @@
+import { Link } from 'react-router-dom';
+import MuseumMapArtwork from './MuseumMapArtwork';
+
+export default function MuseumMap() {
+  return (
+    <section className="relative flex min-h-34rem flex-1 items-center justify-center overflow-hidden" aria-label="Plan du musée">
+      <MuseumMapArtwork />
+
+      <Link
+        className="absolute top-1/2 left-1/2 z-10 flex aspect-square w-[min(37vw,45svh)] min-w-32 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-3 border-4 border-nuit-yellow bg-nuit-cyan/20 p-3 text-center font-sans text-nuit-white no-underline shadow-2xl ring-1 ring-inset ring-nuit-cream/60 backdrop-blur-sm transition-colors hover:bg-nuit-yellow/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white motion-reduce:transition-none"
+        to="/epoques"
+      >
+        <span className="text-[clamp(.9rem,2.2vw,2rem)] leading-tight font-semibold tracking-wide uppercase">
+          La galerie des époques
+        </span>
+        <small className="text-[clamp(.55rem,1vw,.8rem)] tracking-widest text-nuit-cream uppercase">
+          Entrer <span aria-hidden="true">↗</span>
+        </small>
+      </Link>
+    </section>
+  );
+}
