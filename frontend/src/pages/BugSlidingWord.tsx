@@ -9,7 +9,7 @@ export default function AnomalieMot() {
       window.addEventListener('scroll',handleScroll)
       return() => window.removeEventListener('scroll', handleScroll);
     },[]);
-    const offset = scrollY < 600 ? (0 - scrollY) * 0.1 : 0;
+    const offset = scrollY < 600 ? (0 - scrollY) * 2 : 0;
 
   return (
     <div className="h-[200vh] p-60">
