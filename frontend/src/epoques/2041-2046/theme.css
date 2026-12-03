@@ -1,0 +1,456 @@
+/* =====================================================================
+ * Thème 2041-2046 : futur dystopique, néons, hologrammes.
+ * Tout est préfixé par .epoque-2041 (ou .d2041 / .holo) pour ne pas
+ * déborder sur les autres salles.
+ * ===================================================================== */
+
+.epoque-2041 {
+  --musee-fond: #05060f;
+  --musee-texte: #d6f4ff;
+  --musee-accent: #00e5ff;
+  --musee-surface: rgb(6 12 26 / 0.94);
+  --musee-police: 'Rajdhani', 'Orbitron', 'Eurostile', 'Bahnschrift', 'Segoe UI', system-ui, sans-serif;
+  --neon-2: #ff2bd6; /* magenta, accent secondaire */
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---------- En-tête et navigation ---------- */
+
+.epoque-2041 .salle__entete h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: #eafcff;
+  text-shadow:
+    0 0 6px var(--musee-accent),
+    0 0 24px rgb(0 229 255 / 0.6);
+}
+
+.epoque-2041 .salle__entete p {
+  margin: 0.5rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  color: var(--neon-2);
+}
+
+.epoque-2041 .salle__nav a {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgb(0 229 255 / 0.4);
+  background: rgb(0 20 30 / 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.epoque-2041 .salle__nav a:hover,
+.epoque-2041 .salle__nav a:focus-visible {
+  box-shadow: 0 0 12px var(--musee-accent);
+}
+
+/* =====================================================================
+ * DÉCOR
+ * ===================================================================== */
+
+.d2041 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.d2041 > * {
+  position: absolute;
+}
+
+/* Ciel : nuit polluée, lueur toxique à l'horizon */
+.d2041__ciel {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 40% at 70% 75%, rgb(255 90 40 / 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 20% 80%, rgb(140 255 120 / 0.12), transparent 70%),
+    linear-gradient(#030312 0%, #120a2a 45%, #3a1438 75%, #5a2030 100%);
+}
+
+.d2041__ville {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.d2041__balise {
+  fill: #ff3040;
+  animation: d2041-balise 2.4s infinite steps(1);
+}
+
+.d2041__pub {
+  animation: d2041-pub 7s infinite;
+}
+
+/* Smog qui dérive lentement */
+.d2041__smog {
+  inset: -10% -20%;
+  background:
+    radial-gradient(ellipse 40% 20% at 30% 60%, rgb(180 120 160 / 0.25), transparent 70%),
+    radial-gradient(ellipse 50% 25% at 75% 70%, rgb(200 140 90 / 0.2), transparent 70%),
+    linear-gradient(transparent 55%, rgb(60 30 50 / 0.5) 100%);
+  filter: blur(20px);
+  animation: d2041-smog 40s ease-in-out infinite alternate;
+}
+
+/* Véhicules volants : un point lumineux avec une traînée */
+.d2041__vehicule {
+  left: -10%;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9));
+  box-shadow: 0 0 8px #fff;
+  animation: d2041-vol linear infinite;
+}
+
+.d2041__vehicule--retour {
+  background: linear-gradient(270deg, transparent, rgb(255 60 60 / 0.9));
+  box-shadow: 0 0 8px #ff3c3c;
+  animation-direction: reverse;
+}
+
+/* Pluie fine sur la vitre */
+.d2041__pluie {
+  inset: 0;
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 9px,
+    rgb(160 210 255 / 0.07) 9px 10px
+  );
+  background-size: 300px 300px;
+  animation: d2041-pluie 0.6s linear infinite;
+}
+
+/* La baie vitrée : montants verticaux, traverse haute, reflet en diagonale */
+.d2041__vitre {
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 25%, rgb(255 255 255 / 0.05) 35%, transparent 42%),
+    linear-gradient(115deg, transparent 55%, rgb(255 255 255 / 0.03) 60%, transparent 64%),
+    linear-gradient(#0a0c14 0 14px, rgb(0 229 255 / 0.35) 14px 15px, transparent 15px),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(25% - 7px),
+      #0a0c14 calc(25% - 7px) calc(25% - 1px),
+      rgb(0 229 255 / 0.25) calc(25% - 1px) 25%
+    );
+}
+
+/* Sol du musée devant la baie, avec un liseré lumineux */
+.d2041__sol {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14%;
+  background:
+    linear-gradient(rgb(0 229 255 / 0.5) 0 1px, transparent 1px),
+    linear-gradient(#0b0d16, #020208);
+  box-shadow: 0 -20px 60px rgb(0 229 255 / 0.12);
+}
+
+@keyframes d2041-balise {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.1;
+  }
+}
+
+@keyframes d2041-pub {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  48% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  52% {
+    opacity: 0.9;
+  }
+  54% {
+    opacity: 0.4;
+  }
+  56% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes d2041-smog {
+  to {
+    transform: translateX(8%);
+  }
+}
+
+@keyframes d2041-vol {
+  to {
+    transform: translateX(120vw);
+  }
+}
+
+@keyframes d2041-pluie {
+  to {
+    background-position: -80px 300px;
+  }
+}
+
+/* =====================================================================
+ * CADRE HOLOGRAPHIQUE
+ * ===================================================================== */
+
+.holo {
+  --c: var(--musee-accent);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid rgb(0 229 255 / 0.3);
+  /* 4 coins lumineux dessinés avec des dégradés */
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 22px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px 22px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 22px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 2px 22px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 22px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 22px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 22px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 22px no-repeat,
+    linear-gradient(160deg, rgb(10 40 60 / 0.55), rgb(4 8 20 / 0.8));
+  backdrop-filter: blur(6px) saturate(140%);
+  color: var(--musee-texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 0 18px rgb(0 229 255 / 0.15),
+    inset 0 0 30px rgb(0 229 255 / 0.06);
+  /* "backwards" : une fois apparue, l'animation ne bloque plus le transform du survol */
+  animation: holo-apparition 1.1s backwards;
+  animation-delay: calc(var(--delai) * 0.15);
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+/* Halo qui "respire", sur un calque à part pour ne pas écraser le halo du survol */
+.holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: holo-respiration 5s ease-in-out infinite;
+  animation-delay: var(--delai);
+}
+
+.holo:hover,
+.holo:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--c);
+  box-shadow:
+    0 0 30px rgb(0 229 255 / 0.45),
+    inset 0 0 40px rgb(0 229 255 / 0.12);
+  outline: none;
+}
+
+.holo__hud {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: rgb(0 229 255 / 0.75);
+}
+
+.holo__ecran {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgb(0 229 255 / 0.25);
+  background: radial-gradient(circle, rgb(0 60 80 / 0.6), rgb(0 10 20 / 0.9));
+}
+
+.holo__ecran img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.8) contrast(1.1);
+  transition: filter 0.3s;
+}
+
+/* Lignes de balayage + bande lumineuse qui descend */
+.holo__ecran::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 0 45%, rgb(0 229 255 / 0.18) 50%, transparent 55%) 0 0 / 100% 300% no-repeat,
+    repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.25) 2px 3px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: holo-balayage 4s linear infinite;
+  animation-delay: var(--delai);
+}
+
+.holo__signal {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--neon-2);
+  animation: d2041-balise 1.6s infinite steps(1);
+}
+
+.holo__titre {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #eafcff;
+  text-shadow: 0 0 8px rgb(0 229 255 / 0.6);
+}
+
+.holo__resume {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.holo__action {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--neon-2);
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+
+.holo:hover .holo__action,
+.holo:focus-visible .holo__action {
+  opacity: 1;
+}
+
+.holo:hover .holo__ecran img,
+.holo:focus-visible .holo__ecran img {
+  filter: saturate(1.2) contrast(1.15);
+  animation: holo-glitch 0.4s steps(2) 1;
+}
+
+@keyframes holo-apparition {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.02);
+    filter: brightness(3) blur(4px);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleY(1.05);
+  }
+  55% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes holo-respiration {
+  50% {
+    box-shadow:
+      0 0 22px rgb(0 229 255 / 0.25),
+      inset 0 0 20px rgb(0 229 255 / 0.08);
+  }
+}
+
+@keyframes holo-balayage {
+  from {
+    background-position: 0 100%, 0 0;
+  }
+  to {
+    background-position: 0 -200%, 0 0;
+  }
+}
+
+@keyframes holo-glitch {
+  0% {
+    transform: translate(3px, -1px);
+    filter: hue-rotate(90deg) saturate(2);
+  }
+  50% {
+    transform: translate(-3px, 1px);
+    filter: hue-rotate(-60deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* =====================================================================
+ * POP-UP aux couleurs de l'époque
+ * ===================================================================== */
+
+.epoque-2041 .fiche {
+  border: 1px solid var(--musee-accent);
+  border-radius: 0;
+  box-shadow:
+    0 0 40px rgb(0 229 255 / 0.35),
+    inset 0 0 60px rgb(0 229 255 / 0.06);
+}
+
+.epoque-2041 .fiche::backdrop {
+  background: rgb(2 4 12 / 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.epoque-2041 .fiche h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 10px rgb(0 229 255 / 0.6);
+}
+
+.epoque-2041 .fiche__meta {
+  font-family: var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.epoque-2041 .fiche__anecdote {
+  border-left-color: var(--neon-2);
+  background: rgb(255 43 214 / 0.06);
+}
+
+.epoque-2041 .fiche__anecdote strong {
+  color: var(--neon-2);
+}
+
+/* ---------- Accessibilité : on coupe les animations si demandé ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .epoque-2041 *,
+  .epoque-2041 *::after,
+  .epoque-2041 *::before {
+    animation: none !important;
+  }
+  .d2041__vehicule {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import SiteInfo from '../components/SiteInfo';
+import SiteInfo from '../../components/SiteInfo';
 
 export default function APropos() {
   return (

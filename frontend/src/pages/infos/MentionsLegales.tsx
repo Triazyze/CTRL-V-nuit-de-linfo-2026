@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { legalInfo } from '../legal-info';
+import { legalInfo } from '../../legal-info';
 
 export default function MentionsLegales() {
   return (
@@ -14,7 +14,7 @@ export default function MentionsLegales() {
         </p>
         <p>Adresse du site : {legalInfo.siteUrl}</p>
         <p>
-          Contact : {legalInfo.publisherEmail} · {legalInfo.publisherPhone}
+          Contact : {legalInfo.publisherEmail}
         </p>
         <p>
           Pour en savoir plus sur le projet et ses contributeurs : <Link to="/a-propos">À propos</Link>.
