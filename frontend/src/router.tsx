@@ -9,7 +9,7 @@ import Salle2031 from './pages/2031-2036';
 import Salle2036 from './pages/2036-2041';
 import Salle2041 from './pages/2041-2046';
 import MentionsLegales from './pages/infos/MentionsLegales';
-import MiniJeu from '../jeux';
+import MiniJeu from './components/game-laser';
 
 
 // Une ligne par page : ajoute ta route ici.

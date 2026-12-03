@@ -30,7 +30,7 @@ export default function Layout() {
           </svg>
         </Link>
         <span className="pointer-events-none absolute left-1/2 w-[calc(100%-10rem)] -translate-x-1/2 text-center font-[Georgia,serif] text-base leading-tight tracking-wide text-nuit-cream drop-shadow-[0_0_18px_rgba(255,218,61,0.18)] sm:text-2xl lg:text-3xl">
-          Musée des réussites de l’humanité
+          Musée des inventions du futur
         </span>
         {location.pathname === '/' && (
           <button
