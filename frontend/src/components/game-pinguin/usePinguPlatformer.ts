@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-type Surface = { left: number; top: number; right: number; isFloor: boolean };
+type Surface = { left: number; top: number; right: number; edge: 'top' | 'bottom'; isFloor: boolean };
 type Ramp = { x1: number; y1: number; x2: number; y2: number };
 
 type PlatformerRefs = {
@@ -62,6 +62,7 @@ export default function usePinguPlatformer({
         };
         return (edge === 'both' ? ['top', 'bottom'] : [edge]).map((side) => ({
           ...horizontalBounds,
+          edge: side as Surface['edge'],
           top: (side === 'bottom' ? rect.bottom : rect.top) - bounds.top,
         }));
       });
@@ -129,8 +130,17 @@ export default function usePinguPlatformer({
 
       const activeRamp = player.ramp !== null ? ramps[player.ramp] : undefined;
       if (activeRamp && onRamp(activeRamp, footX)) {
-        nextRamp = player.ramp;
-        nextY = rampHeight(activeRamp, footX) - PLAYER_HEIGHT;
+        const rampY = rampHeight(activeRamp, footX);
+        const upperEnd = Math.min(activeRamp.y1, activeRamp.y2);
+        const upperEdge = surfaces.find((surface) => surface.edge === 'top'
+          && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
+          && Math.abs(surface.top - upperEnd) <= 2);
+        if (upperEdge && rampY - upperEnd <= 4) {
+          nextY = upperEdge.top - PLAYER_HEIGHT;
+        } else {
+          nextRamp = player.ramp;
+          nextY = rampY - PLAYER_HEIGHT;
+        }
         grounded = true;
       } else {
         player.vy += GRAVITY * dt;
@@ -147,6 +157,11 @@ export default function usePinguPlatformer({
         ramps.forEach((ramp, index) => {
           if (!onRamp(ramp, footX)) return;
           const rampY = rampHeight(ramp, footX);
+          // Une fois sur le bord supérieur d'une salle, Pingu peut le longer sans redescendre sur la diagonale.
+          if (grounded && surfaces.some((surface) => surface.edge === 'top'
+            && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
+            && Math.abs(nextY + PLAYER_HEIGHT - surface.top) <= 2
+            && surface.top <= rampY + 2)) return;
           const previousRampY = rampHeight(ramp, Math.max(Math.min(previousFootX, Math.max(ramp.x1, ramp.x2)), Math.min(ramp.x1, ramp.x2)));
           const enteringFromLedge = player.grounded
             && Math.abs(previousFeet - previousRampY) <= 12
