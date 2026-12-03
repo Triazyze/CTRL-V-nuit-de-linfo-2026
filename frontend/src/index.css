@@ -2,3 +2,26 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/* Palette inspirée de la Nuit de l'Info 2026. */
+@theme {
+  --color-nuit-night: #00131d;
+  --color-nuit-deep: #003553;
+  --color-nuit-blue: #076da9;
+  --color-nuit-cyan: #20b6c4;
+  --color-nuit-yellow: #ffda3d;
+  --color-nuit-cream: #fff1a1;
+  --color-nuit-white: #f7fbff;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--color-nuit-white);
+  background: linear-gradient(
+    to bottom,
+    var(--color-nuit-night),
+    var(--color-nuit-deep) 52%,
+    var(--color-nuit-blue)
+  ) fixed;
+}
