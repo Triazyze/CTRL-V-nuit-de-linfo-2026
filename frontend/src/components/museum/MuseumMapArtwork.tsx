@@ -1,19 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+
+type GalleryGeometry = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
 
 // Le dessin du musée peut être remplacé sans toucher au lien de navigation.
 export default function MuseumMapArtwork() {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [rampRun, setRampRun] = useState(360);
+  const [gallery, setGallery] = useState<GalleryGeometry>({
+    left: 575,
+    right: 1025,
+    top: 125,
+    bottom: 525,
+  });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svg = svgRef.current;
-    if (!svg) return;
+    const link = svg?.parentElement?.querySelector('[data-museum-gallery]');
+    if (!svg || !link) return;
 
-    const observer = new ResizeObserver(() => {
-      const { width, height } = svg.getBoundingClientRect();
-      if (width > 0) setRampRun(Math.min(495, 290 * height * 1600 / (650 * width)));
-    });
+    const measure = () => {
+      const svgBounds = svg.getBoundingClientRect();
+      const linkBounds = link.getBoundingClientRect();
+      if (!svgBounds.width || !svgBounds.height || !linkBounds.width) return;
+
+      const scaleX = 1600 / svgBounds.width;
+      const scaleY = 650 / svgBounds.height;
+      setGallery({
+        left: (linkBounds.left - svgBounds.left) * scaleX,
+        right: (linkBounds.right - svgBounds.left) * scaleX,
+        top: (linkBounds.top - svgBounds.top) * scaleY,
+        bottom: (linkBounds.bottom - svgBounds.top) * scaleY,
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(svg);
+    observer.observe(link);
     return () => observer.disconnect();
   }, []);
 
@@ -26,48 +53,25 @@ export default function MuseumMapArtwork() {
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <linearGradient id="museum-wall-light" x2="1" y2="1">
-          <stop stopColor="var(--color-nuit-yellow)" stopOpacity=".2" />
-          <stop offset="1" stopColor="var(--color-nuit-cyan)" stopOpacity=".28" />
-        </linearGradient>
-      </defs>
-
-      <g className="fill-none stroke-nuit-cream/80 stroke-[5px] [stroke-linejoin:round]">
-        <rect data-pingu-floor="" data-pingu-surface="bottom" x="30" y="35" width="1540" height="570" rx="26" />
-        <rect x="45" y="50" width="1510" height="540" rx="15" className="stroke-nuit-cream/35 stroke-2" />
-
-        <rect data-pingu-surface="bottom" x="80" y="180" width="495" height="290" />
-        <rect data-pingu-surface="bottom" x="1025" y="180" width="495" height="290" />
-        <rect x="690" y="60" width="220" height="65" />
-        <rect data-pingu-surface="bottom" x="690" y="525" width="220" height="65" />
-
-        <rect
-          data-pingu-surface="both"
-          x="575"
-          y="125"
-          width="450"
-          height="400"
-          fill="url(#museum-wall-light)"
-          className="stroke-nuit-yellow stroke-[7px]"
-        />
-        <rect x="590" y="140" width="420" height="370" className="stroke-nuit-cream/60 stroke-2" />
+      <rect
+        data-pingu-floor=""
+        data-pingu-surface="bottom"
+        x="30"
+        y="35"
+        width="1540"
+        height="570"
+        rx="26"
+        className="fill-none stroke-nuit-cream/75 stroke-[5px]"
+      />
+      <g className="fill-nuit-deep/15 stroke-nuit-cream/65 stroke-[4px] [stroke-linejoin:round]">
+        <rect data-pingu-surface="both" x="80" y={gallery.top} width={gallery.left - 80} height={gallery.bottom - gallery.top} />
+        <rect data-pingu-surface="both" x={gallery.right} y={gallery.top} width={1520 - gallery.right} height={gallery.bottom - gallery.top} />
       </g>
 
-      <g className="fill-none stroke-nuit-cyan stroke-[9px] [stroke-linecap:round]">
-        <line data-pingu-ramp="" x1={575 - rampRun} y1="470" x2="575" y2="180" />
-        <line data-pingu-ramp="" x1="1025" y1="180" x2={1025 + rampRun} y2="470" />
+      <g className="fill-none stroke-nuit-cyan/90 stroke-[8px] [stroke-linecap:round]">
+        <line data-pingu-ramp="" x1="80" y1={gallery.top} x2={gallery.left} y2={gallery.bottom} />
+        <line data-pingu-ramp="" x1={gallery.right} y1={gallery.bottom} x2="1520" y2={gallery.top} />
       </g>
-
-      <circle cx="800" cy="548" r="5" className="fill-nuit-cyan" />
-      <text
-        x="800"
-        y="574"
-        textAnchor="middle"
-        className="fill-nuit-white font-sans text-[14px] tracking-[2px]"
-      >
-        VOUS ÊTES ICI
-      </text>
     </svg>
   );
 }
