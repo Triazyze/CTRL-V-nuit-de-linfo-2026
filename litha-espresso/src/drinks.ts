@@ -1,6 +1,5 @@
-import { CHOCOLATE_MESSAGES, TEA_MESSAGES } from './messages';
-
-export type DrinkName = 'espresso' | 'lungo' | 'cappuccino' | 'tea' | 'chocolate';
+// Boissons proposées par Litha Espresso, affichées en 2 × 2 sur l'écran de la machine.
+export type DrinkName = 'espresso' | 'lungo' | 'cappuccino' | 'latte';
 
 export interface Drink {
   label: string;
@@ -16,6 +15,14 @@ export interface Drink {
   liquid?: string;
   /** Couleur de la mousse, si différente de la crème du café. */
   topping?: string;
+  /** Couche de café sous la mousse (latte macchiato). */
+  band?: { color: string; height: number };
+  /** Verre avec anse. */
+  handle?: boolean;
+  /** Posé sur une sous-tasse. */
+  saucer?: boolean;
+  /** Au service sur le comptoir, une cruche verse un cœur de crème dans la tasse. */
+  latteArt?: boolean;
   /** Messages par défaut propres à la boisson. */
   messages?: readonly string[];
   /** Message final propre à la boisson. */
@@ -23,28 +30,38 @@ export interface Drink {
 }
 
 export const DRINKS: Record<DrinkName, Drink> = {
-  espresso: { label: 'Espresso', width: 44, height: 36, foam: 4, maxFill: 0.7 },
-  lungo: { label: 'Café long', width: 44, height: 52, foam: 4, maxFill: 0.85 },
-  cappuccino: { label: 'Cappuccino', width: 56, height: 46, foam: 12, maxFill: 0.9 },
-  tea: {
-    label: 'Thé',
-    width: 50,
-    height: 46,
-    foam: 0,
-    maxFill: 0.85,
-    liquid: '#b5651d',
-    messages: TEA_MESSAGES,
-    readyMessage: 'Votre thé est prêt !',
+  espresso: {
+    label: 'Espresso',
+    width: 40,
+    height: 34,
+    foam: 4,
+    maxFill: 0.75,
+    handle: true,
+    saucer: true,
+    latteArt: true,
   },
-  chocolate: {
-    label: 'Chocolat chaud',
-    width: 54,
-    height: 46,
-    foam: 9,
+  lungo: { label: 'Café long', width: 42, height: 52, foam: 4, maxFill: 0.85, latteArt: true },
+  cappuccino: {
+    label: 'Cappuccino',
+    width: 52,
+    height: 44,
+    foam: 12,
     maxFill: 0.9,
-    liquid: '#5a2d0c',
-    topping: '#f6eee4',
-    messages: CHOCOLATE_MESSAGES,
-    readyMessage: 'Votre chocolat chaud est prêt !',
+    handle: true,
+    saucer: true,
+    // Mousse de lait, plus claire que la crème d'un espresso.
+    topping: '#f1e6d4',
+  },
+  latte: {
+    label: 'Latte macchiato',
+    width: 38,
+    height: 54,
+    foam: 11,
+    maxFill: 0.92,
+    // Trois couches : mousse de lait, trait d'espresso, lait chaud.
+    liquid: '#d8bc98',
+    topping: '#f8f2e9',
+    band: { color: '#6b3516', height: 8 },
+    readyMessage: 'Votre latte macchiato est prêt !',
   },
 };
