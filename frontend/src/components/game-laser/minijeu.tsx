@@ -12,6 +12,7 @@ const largeur = 640;
 const hauteur = 360;
 const tailleJoueur = 24;
 const vitesseNormale = 220;
+const decorsCombat = ['/arene-labo-2026.png', '/arene-bunker-2031.png', '/arene-astrale.png'];
 const reponseMouvement = 45;
 const dureeEffet = 6000;
 const ouverture = 112;
@@ -141,6 +142,7 @@ export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const vignetteRef = useRef<HTMLCanvasElement>(null);
   const [partie, setPartie] = useState(0);
+  const [decor, setDecor] = useState(0);
   const [vie, setVie] = useState(vieMax);
   const [portesOuvertes, setPortesOuvertes] = useState(false);
   const [arme, setArme] = useState<Arme>('standard');
@@ -149,6 +151,11 @@ export default function MiniJeu() {
   const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'type' | 'vie' | 'phase'> | null>(null);
   const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number; numero: number } | null>(null);
   const [subitDegats, setSubitDegats] = useState(false);
+
+  useEffect(() => {
+    const prochainDecor = new Image();
+    prochainDecor.src = decorsCombat[(decor + 1) % decorsCombat.length];
+  }, [decor]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -169,12 +176,10 @@ export default function MiniJeu() {
       vignette.clearRect(0, 0, width, height);
       vignette.imageSmoothingQuality = 'high';
       const arme = combat.arme;
-      if (arme !== 'standard') {
-        dessinerSpriteArme(vignette, arme, images[arme], width / 2, height / 2, width - 8, height - 6);
-      }
+      dessinerSpriteArme(vignette, arme, images[arme], width / 2, height / 2, width - 8, height - 6);
     };
 
-    for (const arme of armesAuSol) {
+    for (const arme of ['standard', ...armesAuSol] as const) {
       const image = new Image();
       image.addEventListener('load', actualiserVignette);
       images[arme] = image;
@@ -245,17 +250,16 @@ export default function MiniJeu() {
     const dessiner = () => {
       contexte.clearRect(0, 0, largeur, hauteur);
 
-      if (salle % 2 === 0) {
-        contexte.fillStyle = '#273851';
-        contexte.fillRect(0, 0, largeur, hauteur);
-      }
-
       for (const porte of portes) {
         dessinerPorte(contexte, porte, ouverturePortes);
       }
 
       contexte.fillStyle = '#edf7fc';
       contexte.font = '16px sans-serif';
+      contexte.strokeStyle = '#10172c';
+      contexte.lineJoin = 'round';
+      contexte.lineWidth = 3;
+      contexte.strokeText(`Salle ${salle}`, 16, 28);
       contexte.fillText(`Salle ${salle}`, 16, 28);
 
       dessinerCombat(contexte, combat, images, spritesEnnemis);
@@ -449,6 +453,9 @@ export default function MiniJeu() {
 
       afficherArmeProche();
       if (combat.boss?.vie !== vieBossAvant || combat.boss?.phase !== phaseBossAvant) afficherBoss();
+      if (vieBossAvant !== undefined && !combat.boss && combat.vie > 0) {
+        setDecor((courant) => (courant + 1) % decorsCombat.length);
+      }
 
       const tempsVague = combat.arme === 'epee' ? Math.max(0, Math.ceil(combat.prochaineVague - combat.temps)) : 0;
       if (tempsVague !== dernierTempsVague) {
@@ -506,6 +513,7 @@ export default function MiniJeu() {
 
   function rejouer() {
     setVie(vieMax);
+    setDecor(0);
     setSubitDegats(false);
     setPortesOuvertes(false);
     setArme('standard');
@@ -530,7 +538,7 @@ export default function MiniJeu() {
             <div className="infos-jeu">
               <span className="vie-jeu">Vie {vie}/{vieMax}</span>
               <span className="arme-jeu" role="status">
-                <canvas ref={vignetteRef} width={128} height={70} hidden={arme === 'standard'} aria-hidden="true" />
+                <canvas ref={vignetteRef} width={128} height={70} aria-hidden="true" />
                 {nomArme(arme)}
               </span>
               {arme === 'epee' && (
@@ -552,6 +560,7 @@ export default function MiniJeu() {
             </div>
           </header>
           <div className="surface-jeu">
+            <img className="decor-jeu" src={decorsCombat[decor]} alt="" draggable={false} />
             <canvas
               ref={canvasRef}
               width={largeur}

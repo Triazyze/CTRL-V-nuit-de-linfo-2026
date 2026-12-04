@@ -37,6 +37,22 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
+  litha-espresso:
+    name: Litha Espresso (typage + tests + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: litha-espresso
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   deploy:
     name: Déploiement (runner self-hosted)
     needs: [backend, frontend]

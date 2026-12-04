@@ -1,0 +1,54 @@
+{
+  "name": "litha-espresso",
+  "version": "0.1.8",
+  "description": "Loader JavaScript sans framework : une machine à café Litha Espresso qui remplit un verre pendant le chargement.",
+  "keywords": [
+    "loader",
+    "spinner",
+    "progress",
+    "modal",
+    "coffee",
+    "espresso",
+    "litha",
+    "vanilla-js",
+    "accessible"
+  ],
+  "homepage": "https://triazyze.github.io/CTRL-V-nuit-de-linfo-2026/",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Triazyze/CTRL-V-nuit-de-linfo-2026.git",
+    "directory": "litha-espresso"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs,iife --global-name LithaEspresso --dts --minify --clean",
+    "dev": "tsup src/index.ts --format esm,cjs,iife --global-name LithaEspresso --dts --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && npx --yes serve .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^5.1.2"
+  },
+  "sideEffects": false,
+  "unpkg": "./dist/index.global.js"
+}

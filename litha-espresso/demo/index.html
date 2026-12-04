@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Litha Espresso Loader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Charte Litha Espresso : crème, vert forêt, orange. */
+    :root {
+      --bg: #fef6ec;
+      --text: #000a0a;
+      --body: #333;
+      --muted: #666;
+      --green: #165c2e;
+      --orange: #ec971f;
+      --hero: linear-gradient(160deg, #efe7d8, #ddd0b9);
+      --button-bg: #165c2e;
+      --button-text: #fff;
+      --ribbon-bg: #165c2e;
+      --ribbon-text: #fef6ec;
+      --code-bg: rgba(22, 92, 46, .08);
+      --code-text: #165c2e;
+      --title-font: "Fenotype - Briston - Regular", Fraunces, Georgia, serif;
+    }
+    /* Mode « Lundi matin » (code Konami) : les mêmes couleurs Litha, inversées. */
+    body.monday {
+      --bg: #165c2e;
+      --text: #fef6ec;
+      --body: rgba(254, 246, 236, .86);
+      --muted: rgba(254, 246, 236, .65);
+      --green: #ec971f;
+      --hero: linear-gradient(160deg, #1f7340, #0e4220);
+      --button-bg: #ec971f;
+      --button-text: #000a0a;
+      --ribbon-bg: #fef6ec;
+      --ribbon-text: #165c2e;
+      --code-bg: rgba(254, 246, 236, .1);
+      --code-text: #fef6ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--body);
+      font-family: Poppins, system-ui, sans-serif; line-height: 1.6;
+      transition: background-color .6s ease, color .6s ease;
+    }
+    main { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* Ruban de marque, comme sur le site Litha */
+    .brand {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 132px; height: 92px; margin-left: -16px; padding-top: 4px;
+      background: var(--ribbon-bg); color: var(--ribbon-text);
+      clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
+      transition: background-color .6s ease, color .6s ease;
+    }
+    .brand-name { font: italic 700 1.7rem/1 Georgia, serif; margin-right: 22px; }
+    .brand-sub { font-size: .55rem; font-weight: 700; letter-spacing: .2em; border: 1px solid currentColor; padding: 0 4px; margin: 4px 22px 0 0; }
+
+    .hero {
+      margin-top: 20px; padding: clamp(32px, 6vw, 64px) clamp(20px, 5vw, 56px);
+      border-radius: 28px; background: var(--hero);
+    }
+    h1 {
+      margin: 0; max-width: 14em; color: var(--text); font-family: var(--title-font);
+      font-weight: 900; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: .5px;
+    }
+    h1 em { font-style: normal; color: var(--green); }
+    .lead { max-width: 36em; margin: 18px 0 28px; font-size: clamp(1rem, 2.2vw, 1.1rem); }
+    .lead strong { color: var(--text); }
+    .button {
+      display: inline-block; border: 0; border-radius: 15px; padding: 14px 26px; cursor: pointer;
+      background: var(--button-bg); color: var(--button-text);
+      font: 700 .9rem Poppins, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .3px;
+      transition: filter .2s, background-color .6s ease, color .6s ease;
+    }
+    .button:hover { filter: brightness(1.12); }
+    .button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+    h2 {
+      margin: 56px 0 20px; color: var(--text); font-family: var(--title-font);
+      font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.2rem);
+    }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 0; margin: 0; list-style: none; counter-reset: step; }
+    .steps li { counter-increment: step; padding: 20px; border-radius: 20px; background: var(--code-bg); }
+    .steps li::before {
+      content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px;
+      border-radius: 50%; background: var(--button-bg); color: var(--button-text); font-weight: 700;
+    }
+    .steps strong { color: var(--text); }
+    pre {
+      margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 16px;
+      background: var(--code-bg); color: var(--code-text); font-size: .92rem; line-height: 1.7;
+    }
+
+    footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: .9rem; }
+    .hint { margin-top: 12px; font-size: .82rem; font-style: italic; opacity: .75; }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, .brand, .button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand" role="img" aria-label="Litha Espresso">
+    <span class="brand-name" aria-hidden="true">Litha</span>
+    <span class="brand-sub" aria-hidden="true">ESPRESSO</span>
+  </div>
+
+  <section class="hero">
+    <h1>Révolutionnez votre <em id="version">temps de chargement</em>&nbsp;!</h1>
+    <p class="lead">Pendant que la page charge, la machine Litha vous laisse choisir votre boisson et la prépare sous vos yeux. <strong>Quand le chargement est terminé, votre tasse est servie.</strong></p>
+    <button class="button" id="replay" type="button">Relancer la machine</button>
+  </section>
+
+  <h2>Comment ça marche</h2>
+  <ol class="steps">
+    <li><strong>Choisissez</strong> votre boisson sur l'écran de la machine : espresso, café long, cappuccino ou latte macchiato.</li>
+    <li><strong>Patientez</strong> pendant que le café coule au rythme du chargement.</li>
+    <li><strong>Dégustez</strong> : la tasse est servie sur le comptoir, puis vous retrouvez la page.</li>
+  </ol>
+
+  <h2>Intégrer en 3 lignes</h2>
+  <pre><code>import { createLoader } from 'litha-espresso';
+
+const loader = createLoader().start();
+loader.setProgress(50);   // ou loader.complete() quand tout est chargé</code></pre>
+
+  <footer>
+    <p>npm install litha-espresso — sans dépendance ni framework.</p>
+    <p class="hint">Psst… certains cafés ne figurent pas au menu. Les joueurs de 1986 savent comment les commander.</p>
+  </footer>
+</main>
+
+<script type="module">
+  import { createLoader } from '../dist/index.js';
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let current = null;
+
+  // Simule le chargement d'une page : des paliers irréguliers, environ 7 secondes.
+  async function simulateLoading(loader) {
+    for (let p = 0; p < 100; p += 1 + Math.random() * 3) {
+      if (!loader.isOpen) return;
+      loader.setProgress(p);
+      await wait(90 + Math.random() * 160);
+    }
+    loader.setProgress(100);
+  }
+
+  function launch() {
+    if (current?.isOpen) return;
+    const monday = document.body.classList.contains('monday');
+    // Ajouter ?oops à l'URL force l'événement rare (pratique pour une présentation).
+    const oopsChance = new URLSearchParams(location.search).has('oops') ? 1 : undefined;
+    const loader = createLoader({
+      sound: true,
+      oopsChance,
+      mode: monday ? 'monday' : 'normal',
+      // Le chargement simulé démarre quand la caméra arrive sur l'écoulement
+      // (dézoom puis zoom : environ 2,2 s après le choix).
+      onChoose: () => wait(2200).then(() => simulateLoading(loader)),
+    });
+    current = loader.start();
+  }
+
+  document.getElementById('replay').addEventListener('click', launch);
+  // Comme sur un vrai site : la machine se met en route dès l'ouverture de la page.
+  launch();
+
+  // Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A active ou désactive le mode « Lundi matin ».
+  const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let position = 0;
+  document.addEventListener('keydown', (event) => {
+    if (current?.isOpen) return;
+    const key = event.key.toLowerCase();
+    position = key === KONAMI[position] ? position + 1 : key === KONAMI[0] ? 1 : 0;
+    if (position < KONAMI.length) return;
+    position = 0;
+    const on = document.body.classList.toggle('monday');
+    document.getElementById('version').textContent = on ? 'lundi matin' : 'temps de chargement';
+    if (on) launch();
+  });
+</script>
+</body>
+</html>

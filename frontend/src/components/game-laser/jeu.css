@@ -172,6 +172,18 @@
 
 .surface-jeu {
   position: relative;
+  background: #19264c;
+}
+
+.decor-jeu {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
 }
 
 .cadre-jeu[data-degats="true"] .surface-jeu::after {
@@ -184,13 +196,13 @@
 }
 
 .salle-jeu {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   cursor: crosshair;
   touch-action: none;
-  background-color: #1c3c82;
 }
 
 .echange-jeu {
