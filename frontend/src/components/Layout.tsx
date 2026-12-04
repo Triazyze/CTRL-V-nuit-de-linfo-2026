@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { SALLES } from '../musee/salles';
 import PinguSprite from './game-pinguin/PinguinSprite';
 
 export type PinguControls = {
@@ -10,10 +11,11 @@ export type PinguControls = {
 export default function Layout() {
   const location = useLocation();
   const [isPinguPlaying, setPinguPlaying] = useState(false);
+  const isMuseumPage = location.pathname === '/' || SALLES.some((salle) => salle.chemin === location.pathname);
 
   useEffect(() => {
-    setPinguPlaying(false);
-  }, [location.pathname]);
+    if (!isMuseumPage) setPinguPlaying(false);
+  }, [isMuseumPage]);
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -32,7 +34,7 @@ export default function Layout() {
         <span className="pointer-events-none absolute left-1/2 w-[calc(100%-10rem)] -translate-x-1/2 text-center font-display text-[clamp(0.9rem,2.3vw,1.9rem)] font-black leading-tight tracking-[-0.03em] text-nuit-white uppercase drop-shadow-[0_0_18px_rgba(255,218,71,0.18)]">
           Musée des inventions du futur
         </span>
-        {location.pathname === '/' && (
+        {isMuseumPage && (
           <button
             type="button"
             aria-label={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu'}
