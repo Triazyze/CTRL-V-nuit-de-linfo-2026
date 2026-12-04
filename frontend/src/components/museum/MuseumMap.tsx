@@ -146,7 +146,7 @@ export default function MuseumMap() {
           data-casse-shape="rounded"
           data-pingu-interact=""
           data-pingu-surface="top"
-          className={`pointer-events-auto absolute bottom-full left-1/2 z-10 box-border flex h-14 w-[62%] min-w-32 -translate-x-1/2 translate-y-1 items-center justify-center gap-2 whitespace-nowrap border-2 border-nuit-yellow bg-[linear-gradient(180deg,#244ba8,#10256e_75%)] px-4 pt-4 font-display text-sm font-black text-nuit-cream no-underline shadow-[inset_0_4px_14px_#70a6ff70,0_0_15px_#ffda4780] [border-radius:50%_50%_0_0_/_100%_100%_0_0] transition-all hover:border-nuit-cream hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-20 lg:w-[68%] lg:text-[clamp(1rem,1.3vw,1.35rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
+          className={`pointer-events-auto absolute bottom-full left-1/2 z-10 box-border flex h-14 w-[62%] min-w-32 -translate-x-1/2 -translate-y-26 items-center justify-center gap-2 whitespace-nowrap border-2 border-nuit-yellow bg-[linear-gradient(180deg,#244ba8,#10256e_75%)] px-4 pt-4 font-display text-sm font-black text-nuit-cream no-underline shadow-[inset_0_4px_14px_#70a6ff70,0_0_15px_#ffda4780] [border-radius:50%_50%_0_0_/_100%_100%_0_0] transition-all hover:border-nuit-cream hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-20 lg:w-[68%] lg:text-[clamp(1rem,1.3vw,1.35rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
         >
           <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
         </Link>
