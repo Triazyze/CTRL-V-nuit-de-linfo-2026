@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useCoffeeNavigate } from '../coffee/useCoffeeNavigate';
 
 type GalleryGeometry = {
   left: number;
@@ -10,7 +10,8 @@ type GalleryGeometry = {
 
 export default function MuseumMapArtwork() {
   const svgRef = useRef<SVGSVGElement>(null);
-  const navigate = useNavigate();
+  // Ouvrir une galerie passe par une pause café (machine Litha), puis la galerie s'affiche.
+  const openGallery = useCoffeeNavigate();
   const [gallery, setGallery] = useState<GalleryGeometry>({
     left: 575,
     right: 1025,
@@ -44,12 +45,6 @@ export default function MuseumMapArtwork() {
     observer.observe(link);
     return () => observer.disconnect();
   }, []);
-
-  const openGallery = (event: MouseEvent<Element>, path: string) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(path);
-  };
 
   const galleries = [
     { path: '/2026-2031', label: 'Galerie 2026 à 2031', points: `80,${gallery.top} ${gallery.left},${gallery.top} ${gallery.left},${gallery.bottom}` },
