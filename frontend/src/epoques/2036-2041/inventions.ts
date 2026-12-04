@@ -19,6 +19,7 @@ export const inventions2036: Invention[] = [
     nom: 'Tartineur grille-pain',
     annee: 2039,
     inventeur: 'NIPA Grelil',
+    image: '/tartineurs-grille-pain.jpeg', // fichier dans frontend/public/
     resume: 'Pour un petit-déjeuner parfait.',
     description:
       'Réchauffe le beurre et cuit ta tartine en même temps pour gagner du temps.\n\nNe s’arrête pas de chauffer si on ne l’éteint pas.',
