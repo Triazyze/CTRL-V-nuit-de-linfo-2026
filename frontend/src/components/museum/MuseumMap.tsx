@@ -34,6 +34,7 @@ export default function MuseumMap() {
           <div key={gallery.path} className={`relative min-h-0 ${index === 2 ? "lg:col-start-4" : ""}`}>
             <Link
               to={gallery.path}
+              data-pingu-interact=""
               data-pingu-surface="top"
               aria-label={`Entrer dans la galerie ${gallery.years}`}
               className="group relative box-border flex h-[88%] w-full flex-col items-center overflow-hidden rounded-t-[22%_11%] rounded-b-md border-3 bg-[#102e80] text-center no-underline shadow-[0_0_0_3px_#1c347e,inset_0_0_16px_#fff4ad,0_0_20px_var(--gallery-glow)] transition-all duration-300 hover:brightness-125 hover:shadow-[0_0_0_3px_#1c347e,inset_0_0_24px_#fff4ad,0_0_35px_var(--gallery-glow)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-nuit-white"
@@ -64,7 +65,7 @@ export default function MuseumMap() {
       <div data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[74%] z-8 hidden h-[6%] w-[9%] -translate-x-1/2 rounded-t-full border-t-4 border-nuit-cream bg-[#214bc1] shadow-[0_0_25px_#49dfff] lg:block" />
       <div aria-hidden="true" className="museum-orb pointer-events-none absolute left-1/2 top-[63%] z-9 hidden aspect-square h-[12%] -translate-x-1/2 rounded-full border-2 border-cyan-100 bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)] shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] lg:block" />
 
-      <Link to="/jeux" data-pingu-surface="top" className="absolute right-[4%] bottom-[5%] z-10 box-border flex h-14 min-w-40 items-center justify-center gap-3 rounded-xl border-2 border-nuit-yellow bg-[#0b236b]/95 px-5 font-display text-base font-black text-nuit-cream no-underline shadow-[0_0_20px_#ffda47,inset_0_0_14px_#3567d7] transition-[filter] hover:brightness-125 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-[5%] lg:bottom-[11%] lg:h-[10%] lg:min-w-[17%] lg:text-[clamp(1rem,1.5vw,1.5rem)]">
+      <Link to="/jeux" data-pingu-interact="" data-pingu-surface="top" className="absolute right-[4%] bottom-[5%] z-10 box-border flex h-14 min-w-40 items-center justify-center gap-3 rounded-xl border-2 border-nuit-yellow bg-[#0b236b]/95 px-5 font-display text-base font-black text-nuit-cream no-underline shadow-[0_0_20px_#ffda47,inset_0_0_14px_#3567d7] transition-[filter] hover:brightness-125 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-[5%] lg:bottom-[11%] lg:h-[10%] lg:min-w-[17%] lg:text-[clamp(1rem,1.5vw,1.5rem)]">
         <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
       </Link>
 

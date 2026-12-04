@@ -41,7 +41,7 @@ export default function Layout() {
             type="button"
             aria-label={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu'}
             aria-pressed={isPinguPlaying}
-            title={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu : ← → pour avancer, ↑ pour sauter'}
+            title={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu : Q/D pour avancer, Z pour sauter, S pour descendre, Espace pour interagir'}
             onClick={() => setPinguPlaying((playing) => !playing)}
             className="absolute right-4 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-nuit-cyan bg-[#13256d] shadow-[0_0_20px_#55cbd6,inset_0_0_12px_#3472be] transition-colors hover:bg-nuit-cyan/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white sm:right-8"
           >
