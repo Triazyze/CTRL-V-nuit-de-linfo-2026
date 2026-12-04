@@ -46,6 +46,16 @@ body::before {
   to { transform: translate3d(3%, -2%, 0) scale(1.08); }
 }
 
+.museum-orb {
+  animation: museum-orb-pulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes museum-orb-pulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.28); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
+  .museum-orb { animation: none; }
 }

@@ -1,8 +1,15 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import type { PinguControls } from "../Layout";
 import PinguGame from "../game-pinguin/PinguinGame";
 import MuseumMapArtwork from "./MuseumMapArtwork";
+
+const galleries = [
+  { number: "01", years: "2026 – 2031", path: "/2026-2031", color: "#b59aff", glow: "rgba(124,92,255,.65)", position: "0%" },
+  { number: "02", years: "2031 – 2036", path: "/2031-2036", color: "#f2c200", glow: "rgba(242,194,0,.65)", position: "33.333%" },
+  { number: "03", years: "2036 – 2041", path: "/2036-2041", color: "#ffb469", glow: "rgba(232,113,29,.65)", position: "66.667%" },
+  { number: "04", years: "2041 – 2046", path: "/2041-2046", color: "#55eaff", glow: "rgba(0,229,255,.65)", position: "100%" },
+] as const;
 
 export default function MuseumMap() {
   const mapRef = useRef<HTMLElement>(null);
@@ -11,38 +18,58 @@ export default function MuseumMap() {
   return (
     <section
       ref={mapRef}
-      className="relative isolate flex min-h-28 flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_17%_25%,rgba(255,218,71,0.12),transparent_31%),linear-gradient(145deg,rgba(40,87,176,0.18),rgba(17,31,82,0.58))]"
-      aria-label="Plan du musée"
+      className="relative isolate min-h-175 flex-1 overflow-hidden bg-[#101f67] lg:min-h-147.5"
+      aria-label="Plan du musée des inventions du futur"
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[url('/museum-hall-2026.png')] bg-cover bg-center" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,15,68,.08)_0%,transparent_46%,rgba(7,15,69,.25)_100%)]" />
       <MuseumMapArtwork />
 
-      <h1 className="pointer-events-none absolute inset-x-8 top-[9%] z-1 m-0 text-center font-display text-[clamp(1.2rem,2.6vw,2.6rem)] font-black leading-tight tracking-[-0.03em] text-nuit-yellow drop-shadow-[0_2px_18px_rgba(17,31,82,0.5)]">
+      <p className="pointer-events-none absolute inset-x-4 top-[8%] z-10 m-0 text-center font-display text-xl font-black tracking-[.04em] text-nuit-cream drop-shadow-[0_0_16px_#ffcc6a] lg:hidden">
         4 inventions · 4 époques
-      </h1>
+      </p>
 
-      <div className="pointer-events-none absolute top-[87%] left-1/2 z-1 flex -translate-x-1/2 flex-col items-center gap-1 text-center">
-        <span className="h-2 w-2 rotate-45 bg-nuit-yellow shadow-[0_0_14px_rgba(255,218,61,0.75)]" />
-        <span className="whitespace-nowrap font-sans text-[clamp(0.8rem,1.3vw,1.15rem)] font-bold text-nuit-white">Entrée · Vous êtes ici</span>
+      <div className="absolute inset-x-[5%] top-[35%] z-10 grid h-[47%] grid-cols-2 gap-x-4 gap-y-7 lg:inset-x-[7%] lg:top-[28%] lg:h-[43%] lg:grid-cols-[1fr_1fr_1.42fr_1fr_1fr] lg:gap-x-[2.4%] lg:gap-y-0">
+        {galleries.map((gallery, index) => (
+          <div key={gallery.path} className={`relative min-h-0 ${index === 2 ? "lg:col-start-4" : ""}`}>
+            <Link
+              to={gallery.path}
+              data-pingu-surface="top"
+              aria-label={`Entrer dans la galerie ${gallery.years}`}
+              className="group relative box-border flex h-[88%] w-full flex-col items-center overflow-hidden rounded-t-[22%_11%] rounded-b-md border-3 bg-[#102e80] text-center no-underline shadow-[0_0_0_3px_#1c347e,inset_0_0_16px_#fff4ad,0_0_20px_var(--gallery-glow)] transition-all duration-300 hover:brightness-125 hover:shadow-[0_0_0_3px_#1c347e,inset_0_0_24px_#fff4ad,0_0_35px_var(--gallery-glow)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-nuit-white"
+              style={{ borderColor: gallery.color, "--gallery-glow": gallery.glow } as CSSProperties}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-[url('/museum-eras-2026.png')] bg-no-repeat"
+                style={{ backgroundSize: "400% 100%", backgroundPosition: `${gallery.position} center` }}
+              />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-transparent" />
+              <span className="relative mt-3 font-display text-[clamp(2rem,4vw,4rem)] font-black leading-none drop-shadow-[0_0_12px_#1739a9] lg:mt-[7%]" style={{ color: gallery.color }}>{gallery.number}</span>
+              <span className="relative mt-1 whitespace-nowrap font-display text-[clamp(.85rem,1.35vw,1.45rem)] font-black leading-tight text-white drop-shadow-[0_2px_8px_#04143f]">{gallery.years}</span>
+              <span className="relative mt-auto mb-2 flex h-8 w-[44%] items-center justify-center rounded-full border border-nuit-cream bg-[#152b86]/90 font-display text-lg font-bold text-nuit-yellow shadow-[0_0_12px_#ffda47] group-hover:bg-nuit-yellow group-hover:text-[#10215c] lg:mb-3" aria-hidden="true">→</span>
+            </Link>
+            <span data-pingu-surface="top" aria-hidden="true" className="absolute bottom-[5%] left-[-6%] h-[7%] w-[112%] rounded-t-lg border-x-2 border-t-5 border-nuit-cream bg-[linear-gradient(180deg,#354ca6,#182878)] shadow-[0_0_16px_#ffc954]" />
+          </div>
+        ))}
       </div>
 
-      <Link to="/jeux" className="absolute top-[87%] left-[82%] z-1 box-border flex min-h-10 w-[clamp(6.5rem,15vw,12rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-full border border-nuit-cyan/65 bg-nuit-night/75 px-2 py-1 text-center font-display text-[clamp(0.8rem,1.2vw,1.1rem)] font-bold text-nuit-white shadow-[0_0_24px_rgba(85,203,214,0.18)] transition-colors hover:border-nuit-yellow hover:text-nuit-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nuit-yellow sm:left-[85%]">
-        Jeu laser <span aria-hidden="true" className="text-nuit-cyan">↗</span>
+      <div data-museum-gallery="" data-pingu-surface="top" className="pointer-events-none absolute left-1/2 top-[18%] z-30 box-border flex h-[15%] w-[76%] -translate-x-1/2 flex-col items-center justify-center rounded-[50%_50%_12px_12px] border-2 border-nuit-yellow/90 bg-[#071b66]/90 px-2 text-center shadow-[inset_0_0_20px_#225bea,0_0_22px_#ffda47] lg:top-[33%] lg:h-[27%] lg:w-[23%] lg:rounded-[45%_45%_14px_14px]">
+        <span aria-hidden="true" className="font-display text-xl leading-none text-nuit-yellow drop-shadow-[0_0_12px_#ffda47]">✦</span>
+        <h1 className="m-0 mt-1 font-display text-[clamp(1.3rem,2.4vw,2.7rem)] font-black leading-[1.05] text-white uppercase drop-shadow-[0_0_16px_#83a8ff]">Le mur<br />des époques</h1>
+        <span aria-hidden="true" className="mt-2 h-px w-3/4 bg-gradient-to-r from-transparent via-nuit-yellow to-transparent shadow-[0_0_10px_#ffda47]" />
+      </div>
+
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[79%] z-7 hidden h-[12%] w-[17%] -translate-x-1/2 rounded-[50%] border-2 border-nuit-yellow/80 bg-[#102c86]/75 shadow-[0_0_24px_#ffda47,inset_0_0_25px_#204bec] lg:block" />
+      <div data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[74%] z-8 hidden h-[6%] w-[9%] -translate-x-1/2 rounded-t-full border-t-4 border-nuit-cream bg-[#214bc1] shadow-[0_0_25px_#49dfff] lg:block" />
+      <div aria-hidden="true" className="museum-orb pointer-events-none absolute left-1/2 top-[63%] z-9 hidden aspect-square h-[12%] -translate-x-1/2 rounded-full border-2 border-cyan-100 bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)] shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] lg:block" />
+
+      <Link to="/jeux" data-pingu-surface="top" className="absolute right-[4%] bottom-[5%] z-10 box-border flex h-14 min-w-40 items-center justify-center gap-3 rounded-xl border-2 border-nuit-yellow bg-[#0b236b]/95 px-5 font-display text-base font-black text-nuit-cream no-underline shadow-[0_0_20px_#ffda47,inset_0_0_14px_#3567d7] transition-[filter] hover:brightness-125 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-[5%] lg:bottom-[11%] lg:h-[10%] lg:min-w-[17%] lg:text-[clamp(1rem,1.5vw,1.5rem)]">
+        <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
       </Link>
 
-      <div
-        data-museum-gallery=""
-        data-pingu-surface="both"
-        className="absolute top-1/2 left-1/2 z-10 box-border flex aspect-square h-[min(27.5vw,60%)] w-auto -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-3 border-[3px] border-nuit-yellow bg-[radial-gradient(circle_at_50%_22%,rgba(255,218,71,0.17),transparent_40%),linear-gradient(160deg,rgba(42,91,178,0.98),rgba(17,31,82,0.98))] p-2 text-center text-nuit-white shadow-[inset_0_0_65px_rgba(10,25,76,0.4),0_20px_65px_rgba(9,20,65,0.45),0_0_35px_rgba(255,218,71,0.16)] sm:p-3"
-      >
-        <span aria-hidden="true" className="hidden font-display text-[clamp(1.4rem,2.6vw,2.5rem)] leading-none text-nuit-yellow sm:block">✦</span>
-        <span className="max-w-[90%] font-display text-[clamp(1.05rem,3vw,2.8rem)] font-black leading-[1.1] tracking-[-0.03em] text-nuit-white uppercase drop-shadow-[0_0_18px_rgba(255,241,161,0.18)]">
-          Le mur<br />des époques
-        </span>
-        <span className="font-sans text-[clamp(0.65rem,1.15vw,1.1rem)] font-medium text-nuit-cream">Choisissez votre époque</span>
-      </div>
-      {isPinguPlaying && (
-        <PinguGame mapRef={mapRef} onExit={() => setPinguPlaying(false)} />
-      )}
+      <div data-pingu-floor="" data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[2%] z-8 h-1 border-t border-nuit-cream/70 bg-nuit-yellow/80 shadow-[0_0_14px_#ffda47]" />
+      {isPinguPlaying && <PinguGame mapRef={mapRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}
     </section>
   );
 }
