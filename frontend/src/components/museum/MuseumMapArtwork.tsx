@@ -70,8 +70,8 @@ export default function MuseumMapArtwork() {
       >
         <defs>
           <linearGradient id="museum-floor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#073f52" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#001b2b" stopOpacity="0.96" />
+            <stop offset="0%" stopColor="#2756aa" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#14255e" stopOpacity="0.98" />
           </linearGradient>
           <radialGradient id="museum-spotlight">
             <stop offset="0%" stopColor="#fff1a1" stopOpacity="0.13" />
@@ -136,9 +136,9 @@ export default function MuseumMapArtwork() {
           style={{ left: `${x / 16}%`, top: `${y / 6.5}%` }}
           className="pointer-events-none absolute z-1 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center"
         >
-          <span className="hidden font-[Georgia,serif] text-[clamp(1.5rem,2.8vw,2.8rem)] leading-none text-nuit-cream/80 sm:block">{number}</span>
+          <span className="hidden font-display text-[clamp(1.5rem,2.8vw,2.8rem)] font-black leading-none text-nuit-yellow sm:block">{number}</span>
           <span className="hidden h-px w-12 bg-nuit-yellow/70 sm:mt-2 sm:block" />
-          <span className="whitespace-nowrap font-[Georgia,serif] text-[clamp(0.7rem,1.5vw,1.5rem)] leading-none text-nuit-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] sm:mt-3">{years}</span>
+          <span className="whitespace-nowrap font-display text-[clamp(0.7rem,1.5vw,1.5rem)] font-bold leading-none text-nuit-white drop-shadow-[0_2px_10px_rgba(10,20,65,0.7)] sm:mt-3">{years}</span>
         </div>
       ))}
     </>

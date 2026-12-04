@@ -3,25 +3,49 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* Palette inspirée de la Nuit de l'Info 2026. */
+/* Palette et typographie inspirées du visuel de la Nuit de l'Info 2026. */
 @theme {
-  --color-nuit-night: #00131d;
-  --color-nuit-deep: #003553;
-  --color-nuit-blue: #076da9;
-  --color-nuit-cyan: #20b6c4;
-  --color-nuit-yellow: #ffda3d;
+  --color-nuit-night: #111f52;
+  --color-nuit-deep: #1b3676;
+  --color-nuit-blue: #2857b0;
+  --color-nuit-cyan: #55cbd6;
+  --color-nuit-yellow: #ffda47;
   --color-nuit-cream: #fff1a1;
-  --color-nuit-white: #f7fbff;
+  --color-nuit-white: #f8fbff;
+  --font-sans: "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  --font-display: "DejaVu Sans Condensed", "Arial Narrow", "Noto Sans", sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--color-nuit-white);
+  font-family: var(--font-sans);
+  background: linear-gradient(145deg, #2857b0 0%, #1b3c87 42%, #111f52 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 28%, rgb(32 182 196 / 0.15), transparent 42%),
-    radial-gradient(ellipse at 12% 78%, rgb(7 109 169 / 0.34), transparent 42%),
-    radial-gradient(ellipse at 90% 76%, rgb(255 218 61 / 0.07), transparent 35%),
-    linear-gradient(155deg, var(--color-nuit-night), #002c43 56%, #075c84);
-  background-attachment: fixed;
+    radial-gradient(circle at 16% 26%, rgb(255 241 161 / 0.25), transparent 26%),
+    radial-gradient(circle at 75% 70%, rgb(85 203 214 / 0.18), transparent 31%);
+  animation: museum-light-drift 28s ease-in-out infinite alternate;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes museum-light-drift {
+  from { transform: translate3d(-2%, 1%, 0) scale(1); }
+  to { transform: translate3d(3%, -2%, 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
 }
