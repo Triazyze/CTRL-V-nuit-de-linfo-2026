@@ -132,6 +132,12 @@
   font-weight: bold;
 }
 
+.fiche__resume {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .fiche__description {
   white-space: pre-line; /* respecte les sauts de ligne du texte */
   line-height: 1.6;

@@ -40,6 +40,9 @@ export default function FicheInvention({ invention, onClose }: Props) {
           {invention.inventeur && ` · ${invention.inventeur}`}
         </p>
 
+        {/* le résumé en entier (il est coupé dans les cadres) */}
+        <p className="fiche__resume">{invention.resume}</p>
+
         <p className="fiche__description">{invention.description}</p>
 
         {invention.anecdote && (
