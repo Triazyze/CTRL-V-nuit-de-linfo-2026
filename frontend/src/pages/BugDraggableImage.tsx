@@ -40,7 +40,7 @@ export default function DraggableImage({ src, alt }: DraggableImageProps) {
     };
   }, [isDragging, startX]);
 
-  return (
+return (
     <div className="inline-block select-none p-4">
       <img
         src={src}
@@ -48,6 +48,7 @@ export default function DraggableImage({ src, alt }: DraggableImageProps) {
         onMouseDown={handleMouseDown}
         style={{
           transform: `translateX(${offsetX}px)`,
+          clipPath: 'inset(0 70px 0 70px)', // Coupe 50px à droite et à gauche
         }}
         className={`cursor-grab active:cursor-grabbing transition-transform duration-75 w-64 rounded shadow-lg ${
           isDragging ? 'animate-pulse scale-[1.01] rotate-1' : ''

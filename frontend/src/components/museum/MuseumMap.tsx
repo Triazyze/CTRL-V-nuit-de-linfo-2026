@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import type { PinguControls } from "../Layout";
 import PinguGame from "../game-pinguin/PinguinGame";
 import MuseumMapArtwork from "./MuseumMapArtwork";
+import DraggableShakingImage from "../../pages/BugDraggableImage"; // Ajuste le chemin selon l'emplacement exact de ton fichier
 
 const galleries = [
   { number: "01", years: "2026 – 2031", path: "/2026-2031", color: "#b59aff", glow: "rgba(124,92,255,.65)", position: "0%" },
@@ -25,6 +26,21 @@ export default function MuseumMap() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,15,68,.08)_0%,transparent_46%,rgba(7,15,69,.25)_100%)]" />
       <MuseumMapArtwork />
 
+    {/* Première statue à gauche (déplaçable) */}
+      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-80px) translateY(-50px) scale(1.2)' }}>
+        <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" />
+      </div>
+
+      {/* Deuxième statue à droite (statique, en dur, inversée) */}
+      <div className="absolute right-[6%] bottom-[12%] z-20" style={{ transform: 'scaleX(-1) translateX(-180px) translateY(-66px) scale(1.2)'}}>
+        <img 
+          src="/Bug/statue.png" 
+          alt="Statue fixe" 
+          className="w-64 rounded shadow-lg select-none pointer-events-none" 
+        />
+      </div>
+
+      {/* Le reste de ton code de cartes et de navigation... */}
       <p className="pointer-events-none absolute inset-x-4 top-[8%] z-10 m-0 text-center font-display text-xl font-black tracking-[.04em] text-nuit-cream drop-shadow-[0_0_16px_#ffcc6a] lg:hidden">
         4 inventions · 4 époques
       </p>
