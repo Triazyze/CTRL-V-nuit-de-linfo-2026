@@ -3,6 +3,7 @@ import {
 } from './boss';
 import { dessinerSpriteEnnemi, type ImagesEnnemis } from './sprites-ennemis';
 import { degatsDangers } from './dangers-commandant';
+import type { ModeJeu } from './chrono';
 
 export const vieMax = 20;
 export type RenfortBoss = 'degats' | 'cadence' | 'vie';
@@ -12,10 +13,12 @@ const armes = {
   pompe: { nom: 'Fusil à pompe', delai: 0.64, vitesse: 380, angles: [-0.30, -0.15, 0, 0.15, 0.30], duree: 0.48, couleur: '#ffb36b' },
   laser: { nom: 'Railgun', delai: 0.13 / 1.2 },
   epee: { nom: 'Épée de mémoire', delai: 0.36 },
+  noyau: { nom: 'Noyau Zéro', delai: 1.65 },
 };
 
 export type Arme = keyof typeof armes;
-type ArmeAuSol = Exclude<Arme, 'standard'>;
+type ArmeAvecImage = Exclude<Arme, 'noyau'>;
+type ArmeAuSol = Exclude<ArmeAvecImage, 'standard'>;
 export const armesAuSol: readonly ArmeAuSol[] = ['pompe', 'laser', 'epee'];
 
 export const spritesArmes = {
@@ -23,7 +26,7 @@ export const spritesArmes = {
   pompe: { url: '/shotgun.jpeg', x: 84, y: 285, largeur: 1254, hauteur: 222 },
   laser: { url: '/railgun-transparent.png', x: 210, y: 4, largeur: 1360, hauteur: 924 },
   epee: { url: '/epee-memoire.png', x: 30, y: 35, largeur: 2111, hauteur: 653 },
-} satisfies Record<Arme, { url: string; x: number; y: number; largeur: number; hauteur: number }>;
+} satisfies Record<ArmeAvecImage, { url: string; x: number; y: number; largeur: number; hauteur: number }>;
 
 export type ImagesArmes = Partial<Record<Arme, HTMLImageElement>>;
 
@@ -66,6 +69,7 @@ type Projectile = {
   balle?: true;
   arcEnCiel?: true;
   lourd?: true;
+  plasma?: true;
   vague?: { direction: number; cibles: Set<Mob | Boss> };
 };
 
@@ -93,18 +97,23 @@ type Combat = {
   mobs: Mob[];
   projectiles: Projectile[];
   eclairs: Eclair[];
+  explosions: { x: number; y: number; expireA: number }[];
   soins: { x: number; y: number }[];
   tirRailgun?: AttaqueDirigee;
   coupEpee?: AttaqueDirigee;
   coupAffiche?: AttaqueDirigee & { expireA: number };
   prochaineVague: number;
   arme: Arme;
-  ramassage?: { arme: Arme; x: number; y: number };
+  ramassages: { arme: Arme; x: number; y: number }[];
+  noyauDebloque: boolean;
   boss?: Boss;
 };
 
 const rayonTir = 4;
 const rayonTirLourd = 6;
+const rayonPlasma = 10;
+const rayonExplosion = 112;
+const dureeExplosion = 0.3;
 const couleursArcEnCiel = ['#ff6f94', '#ffd86a', '#7df5ab', '#63b9ff', '#ce90ff'];
 const porteeEpee = 82;
 const angleEpee = Math.PI / 3;
@@ -132,8 +141,11 @@ export function creerCombat(largeur: number, hauteur: number): Combat {
     mobs: [],
     projectiles: [],
     eclairs: [],
+    explosions: [],
     soins: [],
     arme: 'standard',
+    ramassages: [],
+    noyauDebloque: false,
   };
   preparerSalleCombat(combat);
   return combat;
@@ -161,11 +173,12 @@ export function preparerSalleCombat(
   combat.invulnerableJusqua = combat.temps + 0.5;
   combat.projectiles = [];
   combat.eclairs = [];
+  combat.explosions = [];
   combat.soins = [];
   combat.tirRailgun = undefined;
   combat.coupEpee = undefined;
   combat.coupAffiche = undefined;
-  combat.ramassage = undefined;
+  combat.ramassages = [];
   combat.mobs = [];
   combat.boss = undefined;
   if (typeBoss) {
@@ -216,21 +229,29 @@ export function preparerSalleCombat(
 }
 
 export function ramassageProche(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number) {
-  const ramassage = combat.ramassage;
-  if (
-    ramassage &&
-    Math.abs(joueurX - ramassage.x) <= (largeurRamassage + tailleJoueur) / 2 &&
-    Math.abs(joueurY - ramassage.y) <= (hauteurRamassage + tailleJoueur) / 2
-  ) {
-    return ramassage;
+  let plusProche: Combat['ramassages'][number] | undefined;
+  let distanceMin = Infinity;
+  for (const ramassage of combat.ramassages) {
+    const dx = joueurX - ramassage.x;
+    const dy = joueurY - ramassage.y;
+    if (ramassage.arme === combat.arme ||
+      Math.abs(dx) > (largeurRamassage + tailleJoueur) / 2 ||
+      Math.abs(dy) > (hauteurRamassage + tailleJoueur) / 2) continue;
+
+    const distance = Math.hypot(dx, dy);
+    if (distance < distanceMin) {
+      plusProche = ramassage;
+      distanceMin = distance;
+    }
   }
+  return plusProche;
 }
 
 export function echangerArme(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number) {
   if (combat.vie === 0) return false;
 
   const ramassage = ramassageProche(combat, joueurX, joueurY, tailleJoueur);
-  if (!ramassage || ramassage.arme === combat.arme) return false;
+  if (!ramassage) return false;
 
   const armePrecedente = combat.arme;
   combat.arme = ramassage.arme;
@@ -240,6 +261,19 @@ export function echangerArme(combat: Combat, joueurX: number, joueurY: number, t
 
 export function salleTerminee(combat: Combat) {
   return !combat.boss && combat.mobs.length === 0;
+}
+
+export function debloquerNoyau(combat: Combat, mode: ModeJeu | null, salle: number) {
+  if (mode !== 'infini' || salle !== 20 || combat.noyauDebloque ||
+    combat.vie <= 0 || combat.degatsRecus !== 0 || !salleTerminee(combat)) return false;
+
+  const centreX = combat.largeur / 2;
+  const centreY = combat.hauteur / 2;
+  const encombre = combat.ramassages.some(({ x, y }) =>
+    Math.abs(x - centreX) < largeurRamassage && Math.abs(y - centreY) < hauteurRamassage);
+  combat.ramassages.push({ arme: 'noyau', x: centreX + (encombre ? largeurRamassage * 2 : 0), y: centreY });
+  combat.noyauDebloque = true;
+  return true;
 }
 
 function ajouterProjectile(
@@ -275,6 +309,9 @@ export function tirerJoueur(
     combat.tirRailgun = { x, y, direction, degats: degatsActuels * 0.6 };
   } else if (combat.arme === 'epee') {
     combat.coupEpee = { x, y, direction, degats: degatsActuels * 2 };
+  } else if (combat.arme === 'noyau') {
+    const tir = ajouterProjectile(combat, 'joueur', x, y, direction, 300, degatsActuels * 8, 1, '#aaffdc');
+    tir.plasma = true;
   } else {
     const projectile = armes[combat.arme];
     const couleur = degats > 1 ? '#ffda3d' : projectile.couleur;
@@ -337,10 +374,27 @@ function blesserJoueur(combat: Combat, degats = 1) {
 }
 
 function touche(tir: Projectile, x: number, y: number, taille: number) {
-  const rayon = tir.vague ? rayonVague : (tir.lourd ? rayonTirLourd : rayonTir);
+  const rayon = tir.plasma ? rayonPlasma : tir.vague ? rayonVague : tir.lourd ? rayonTirLourd : rayonTir;
   const demiTaille = taille / 2;
   return Math.abs(tir.x - x) <= demiTaille + rayon
     && Math.abs(tir.y - y) <= demiTaille + rayon;
+}
+
+function exploserPlasma(combat: Combat, tir: Projectile) {
+  const x = Math.max(0, Math.min(combat.largeur, tir.x));
+  const y = Math.max(0, Math.min(combat.hauteur, tir.y));
+  combat.explosions.push({ x, y, expireA: combat.temps + dureeExplosion });
+
+  const boss = combat.boss;
+  if (boss && boss.vie > 0 && Math.hypot(boss.x - x, boss.y - y) <= rayonExplosion + tailleBoss / 2) {
+    blesserBoss(boss, tir.degats, combat.temps);
+  }
+
+  for (const mob of combat.mobs) {
+    if (mob.vie > 0 && Math.hypot(mob.x - x, mob.y - y) <= rayonExplosion + profilsMobs[mob.type].taille / 2) {
+      mob.vie -= Math.ceil(tir.degats - 1e-9);
+    }
+  }
 }
 
 function intervalleRayon(depart: number, direction: number, centre: number, rayon: number) {
@@ -419,6 +473,7 @@ function deplacerTireur(combat: Combat, mob: Mob, joueurX: number, joueurY: numb
 
 export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number, secondes: number) {
   combat.temps += secondes;
+  combat.explosions = combat.explosions.filter(({ expireA }) => expireA > combat.temps);
 
   if (combat.vie > 0 && combat.vie < combat.vieMax) {
     combat.soins = combat.soins.filter((soin) => {
@@ -491,7 +546,18 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
     tir.x += tir.vitesseX * secondes;
     tir.y += tir.vitesseY * secondes;
 
-    if (combat.temps >= tir.expireA || tir.x < 0 || tir.x > combat.largeur || tir.y < 0 || tir.y > combat.hauteur) {
+    const tirTermine = combat.temps >= tir.expireA || tir.x < 0 || tir.x > combat.largeur ||
+      tir.y < 0 || tir.y > combat.hauteur;
+    if (tir.plasma) {
+      const toucheBoss = boss && boss.vie > 0 && touche(tir, boss.x, boss.y, tailleBoss);
+      const toucheMob = combat.mobs.some((mob) => mob.vie > 0 && touche(tir, mob.x, mob.y, profilsMobs[mob.type].taille));
+      if (!tirTermine && !toucheBoss && !toucheMob) return true;
+
+      exploserPlasma(combat, tir);
+      return false;
+    }
+
+    if (tirTermine) {
       return false;
     }
 
@@ -543,11 +609,11 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
     if (mob.armeAuMort) {
       const margeX = largeurRamassage / 2;
       const margeY = hauteurRamassage / 2 + 18;
-      combat.ramassage = {
+      combat.ramassages.push({
         arme: mob.armeAuMort,
         x: Math.max(margeX, Math.min(combat.largeur - margeX, mob.x)),
         y: Math.max(margeY, Math.min(combat.hauteur - hauteurRamassage / 2, mob.y)),
-      };
+      });
     }
     return false;
   });
@@ -589,6 +655,34 @@ export function dessinerSpriteArme(
   contexte: CanvasRenderingContext2D, arme: Arme, image: HTMLImageElement | undefined,
   x: number, y: number, largeurMax: number, hauteurMax: number,
 ) {
+  if (arme === 'noyau') {
+    const rayon = Math.min(largeurMax / 2.8, hauteurMax / 2.4);
+    contexte.save();
+    contexte.translate(x, y);
+    contexte.fillStyle = '#172d35';
+    contexte.strokeStyle = '#6debbc';
+    contexte.lineWidth = 2;
+    contexte.beginPath();
+    for (let sommet = 0; sommet < 6; sommet += 1) {
+      const angle = sommet * Math.PI / 3;
+      contexte.lineTo(rayon * Math.cos(angle), rayon * Math.sin(angle));
+    }
+    contexte.closePath();
+    contexte.fill();
+    contexte.stroke();
+    contexte.beginPath();
+    contexte.ellipse(0, 0, rayon * 1.25, rayon * 0.44, -0.3, 0, Math.PI * 2);
+    contexte.stroke();
+    contexte.beginPath();
+    contexte.arc(0, 0, rayon * 0.42, 0, Math.PI * 2);
+    contexte.fillStyle = '#c9ffe8';
+    contexte.shadowColor = '#54ffc3';
+    contexte.shadowBlur = 12;
+    contexte.fill();
+    contexte.restore();
+    return;
+  }
+
   if (!image?.complete || !image.naturalWidth) return;
 
   const sprite = spritesArmes[arme];
@@ -640,10 +734,11 @@ export function dessinerCombat(
     contexte.fillRect(soin.x - 2, soin.y - 6, 4, 12);
   }
 
-  if (combat.ramassage) {
-    const { arme, x, y } = combat.ramassage;
+  for (const { arme, x, y } of combat.ramassages) {
     const bordHaut = y - hauteurRamassage / 2;
-    const couleursRamassage = { standard: '#9dc8db', pompe: '#b88463', laser: '#5c9cae', epee: '#83d7ba' };
+    const couleursRamassage = {
+      standard: '#9dc8db', pompe: '#b88463', laser: '#5c9cae', epee: '#83d7ba', noyau: '#aaffdc',
+    };
     contexte.strokeStyle = couleursRamassage[arme];
     contexte.lineWidth = 1;
     contexte.beginPath();
@@ -689,8 +784,31 @@ export function dessinerCombat(
     contexte.restore();
   }
 
+  for (const { x, y, expireA } of combat.explosions) {
+    const reste = (expireA - combat.temps) / dureeExplosion;
+    contexte.save();
+    contexte.globalAlpha = reste;
+    contexte.fillStyle = '#46ef9e50';
+    contexte.strokeStyle = '#baffdf';
+    contexte.lineWidth = 3;
+    contexte.beginPath();
+    contexte.arc(x, y, rayonExplosion * (1 - 0.75 * reste), 0, Math.PI * 2);
+    contexte.fill();
+    contexte.stroke();
+    contexte.restore();
+  }
+
   for (const tir of combat.projectiles) {
-    if (tir.vague) {
+    if (tir.plasma) {
+      contexte.save();
+      contexte.fillStyle = tir.couleur;
+      contexte.shadowColor = '#4dffa3';
+      contexte.shadowBlur = 15;
+      contexte.beginPath();
+      contexte.arc(tir.x, tir.y, rayonPlasma, 0, Math.PI * 2);
+      contexte.fill();
+      contexte.restore();
+    } else if (tir.vague) {
       contexte.save();
       contexte.strokeStyle = tir.couleur;
       contexte.lineWidth = 6;

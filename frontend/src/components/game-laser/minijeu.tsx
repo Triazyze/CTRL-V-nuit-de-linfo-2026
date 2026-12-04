@@ -1,7 +1,7 @@
 import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
 import {
-  appliquerRenfortBoss, avancerCombat, armesAuSol, creerCombat, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
+  appliquerRenfortBoss, avancerCombat, armesAuSol, creerCombat, debloquerNoyau, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
   nomArme, preparerSalleCombat, ramassageProche, salleTerminee, spritesArmes, tirerJoueur, vieMax,
   type Arme, type ImagesArmes, type RenfortBoss,
 } from './combat';
@@ -217,6 +217,7 @@ export default function MiniJeu() {
   const [portesOuvertes, setPortesOuvertes] = useState(false);
   const [arme, setArme] = useState<Arme>('standard');
   const [armeProche, setArmeProche] = useState<Arme | null>(null);
+  const [annonceNoyau, setAnnonceNoyau] = useState(false);
   const [secondesVague, setSecondesVague] = useState(0);
   const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'type' | 'vie' | 'phase'> | null>(null);
   const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number; numero: number } | null>(null);
@@ -503,6 +504,7 @@ export default function MiniJeu() {
 
       const porteFranchie = ouverturePortes === 1 ? portes.find((porte) => franchitPorte(porte, x, y)) : undefined;
       if (porteFranchie) {
+        if (salle === 20 && combat.noyauDebloque) setAnnonceNoyau(false);
         salle += 1;
         const arrivee = positionEntree(porteFranchie.mur);
         portes = genererPortes(porteFranchie.mur);
@@ -545,6 +547,7 @@ export default function MiniJeu() {
       avancerCombat(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur, secondes);
 
       const salleNettoyee = salleTerminee(combat);
+      if (salleNettoyee && debloquerNoyau(combat, mode, salle)) setAnnonceNoyau(true);
       if (mode === 'chrono') {
         const gagneSalle = salleNettoyee && combat.vie > 0 && salle > sallesChrono;
         if (gagneSalle) sallesChrono = salle;
@@ -670,6 +673,7 @@ export default function MiniJeu() {
     setPortesOuvertes(false);
     setArme('standard');
     setArmeProche(null);
+    setAnnonceNoyau(false);
     setSecondesVague(0);
     setBossAffiche(null);
     setPartie((numero) => numero + 1);
@@ -698,6 +702,9 @@ export default function MiniJeu() {
                 <canvas ref={vignetteRef} width={128} height={70} aria-hidden="true" />
                 {nomArme(arme)}
               </span>
+              {annonceNoyau && arme !== 'noyau' && (
+                <span className="vague-jeu" role="status">Noyau Zéro débloqué</span>
+              )}
               {arme === 'epee' && (
                 <span className="vague-jeu" role="timer">
                   {secondesVague ? `Vague · ${secondesVague} s` : 'Vague prête · Clic droit'}
