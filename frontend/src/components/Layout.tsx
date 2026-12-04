@@ -28,6 +28,7 @@ export default function Layout() {
   const pinguPositionRef = useRef<PinguPosition | null>(null);
   const isInfoPage = INFO_PATHS.has(location.pathname);
   const isLaserPage = location.pathname === '/jeux';
+  const isSecretPage = location.pathname === '/SecretPage';
   const isPinguPage = location.pathname === '/' || isInfoPage
     || SALLES.some((salle) => salle.chemin === location.pathname);
 
@@ -51,7 +52,7 @@ export default function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className={`flex flex-col ${isInfoPage || isLaserPage ? 'h-dvh overflow-hidden' : 'min-h-svh'}`}>
+    <div className={`flex flex-col ${isLaserPage || isSecretPage ? 'h-dvh overflow-hidden' : isInfoPage ? 'min-h-svh md:h-dvh md:overflow-hidden' : 'min-h-svh'}`}>
       <header inert={casseSiteActive} className={`relative z-40 flex h-16 shrink-0 items-center border-b-2 px-2 transition-all sm:h-20 sm:px-8 ${brokenBricks.has('nav-bar') ? 'border-transparent bg-transparent' : 'border-nuit-yellow bg-[#0b1957]/95 shadow-[0_0_22px_#ffcc59,0_12px_38px_rgba(9,22,70,0.35)] backdrop-blur-md'}`}>
         <span data-casse-brique="nav-bar" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1" />
         <Link
@@ -102,8 +103,8 @@ export default function Layout() {
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet context={{ isPinguPlaying: isPinguPlaying && !isPinguMobile, setPinguPlaying, pinguPositionRef, casseSiteActive, setCasseSiteActive, brokenBricks, setBrokenBricks } satisfies PinguControls} />
       </main>
-      <footer className="relative z-40 shrink-0 border-t-2 border-nuit-yellow bg-[#0b1957]/95 px-2 py-3 text-center font-sans text-xs font-semibold tracking-[0.08em] uppercase shadow-[0_-8px_24px_rgba(255,218,71,.12)] backdrop-blur-md sm:px-4 sm:py-4">
-        <nav aria-label="Informations du site" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-7 sm:gap-y-3">
+      <footer className="relative z-40 shrink-0 border-t-2 border-nuit-yellow bg-[#0b1957]/95 px-2 py-3 text-center font-sans text-xs font-semibold tracking-normal uppercase shadow-[0_-8px_24px_rgba(255,218,71,.12)] backdrop-blur-md sm:px-4 sm:py-4 sm:tracking-[0.08em]">
+        <nav aria-label="Informations du site" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 sm:gap-x-7 sm:gap-y-3">
           <span aria-hidden="true" className="hidden h-px w-[min(14vw,15rem)] bg-gradient-to-r from-transparent to-nuit-yellow md:block" />
           <Link className="border-b border-nuit-yellow/35 pb-1 text-nuit-white/85 no-underline transition-colors hover:border-nuit-yellow hover:text-nuit-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-yellow" to="/a-propos">
             À propos

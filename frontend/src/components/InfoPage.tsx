@@ -9,7 +9,7 @@ type InfoPanelProps = { title: string; children: ReactNode };
 
 export function InfoPanel({ title, children }: InfoPanelProps) {
   return (
-    <section className="relative rounded-2xl border border-nuit-cream/35 bg-nuit-night/85 p-4 shadow-xl backdrop-blur-md sm:p-7">
+    <section className="relative rounded-2xl border border-nuit-cream/35 bg-nuit-night/85 p-4 shadow-xl backdrop-blur-md break-words sm:p-7">
       <span aria-hidden="true" className="absolute top-0 left-5 h-1 w-16 rounded-b-full bg-nuit-yellow shadow-lg" />
       <h2 className="m-0 mb-2 font-display text-lg font-bold tracking-wide text-nuit-cream sm:mb-4 sm:text-2xl">{title}</h2>
       <div className="space-y-3 text-sm leading-5 text-nuit-white/90 sm:text-base sm:leading-6 [&_p]:m-0">{children}</div>
@@ -25,12 +25,12 @@ export default function InfoPage({ title, label, children }: { title: string; la
   const currentIndex = Math.min(activeIndex, panels.length - 1);
 
   return (
-    <div ref={pageRef} className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-nuit-night text-nuit-white">
+    <div ref={pageRef} className="relative isolate flex flex-1 flex-col overflow-visible bg-nuit-night text-nuit-white md:min-h-0 md:overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_16%_13%,rgba(85,203,214,.18),transparent_30%),radial-gradient(circle_at_86%_22%,rgba(255,218,71,.12),transparent_28%),linear-gradient(145deg,#142c73,#0b1747_65%,#080f31)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(90deg,transparent_49.7%,#ffda47_50%,transparent_50.3%)] bg-size-[120px_120px]" />
 
-      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-5xl box-border flex-col gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
-        <header className="relative box-border flex h-36 shrink-0 flex-col items-center justify-center overflow-hidden rounded-t-[45%_45%_0_0] border-x-2 border-t-2 border-nuit-yellow/80 bg-[radial-gradient(circle_at_50%_0%,rgba(85,203,214,.25),transparent_65%),linear-gradient(180deg,rgba(37,71,157,.9),rgba(14,32,89,.94))] px-4 pb-8 text-center shadow-[0_0_30px_rgba(255,218,71,.16),inset_0_0_35px_rgba(85,203,214,.12)] sm:h-40">
+      <div className="relative mx-auto flex w-full max-w-5xl box-border flex-col gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4 md:h-full md:min-h-0">
+        <header className="relative box-border flex h-30 shrink-0 flex-col items-center justify-center overflow-hidden rounded-t-[45%_45%_0_0] border-x-2 border-t-2 border-nuit-yellow/80 bg-[radial-gradient(circle_at_50%_0%,rgba(85,203,214,.25),transparent_65%),linear-gradient(180deg,rgba(37,71,157,.9),rgba(14,32,89,.94))] px-4 pb-12 text-center shadow-[0_0_30px_rgba(255,218,71,.16),inset_0_0_35px_rgba(85,203,214,.12)] sm:h-40 sm:pb-8">
           <span aria-hidden="true" className="hidden text-xl leading-none text-nuit-yellow sm:block">✦</span>
           <span className="font-display text-xs font-bold tracking-widest text-nuit-cyan uppercase">{label}</span>
           <h1 className="m-0 mt-1 max-w-2xl font-display text-2xl font-black leading-tight text-nuit-white uppercase drop-shadow-[0_0_18px_#55cbd6] sm:text-4xl">{title}</h1>
@@ -49,7 +49,7 @@ export default function InfoPage({ title, label, children }: { title: string; la
           </select>
         </label>
 
-        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-4">
+        <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-4">
           <nav aria-label={`Rubriques de ${title}`} className="hidden min-h-0 flex-col gap-2 rounded-2xl border border-nuit-cyan/35 bg-nuit-night/65 p-3 md:col-span-1 md:flex">
             {panels.map((panel, index) => (
               <button
@@ -63,7 +63,7 @@ export default function InfoPage({ title, label, children }: { title: string; la
               </button>
             ))}
           </nav>
-          <article aria-label={panels[currentIndex]?.props.title} className="min-h-0 overflow-y-auto rounded-2xl md:col-span-3">
+          <article aria-label={panels[currentIndex]?.props.title} className="rounded-2xl md:col-span-3 md:min-h-0 md:overflow-y-auto">
             {panels[currentIndex]}
           </article>
         </div>
