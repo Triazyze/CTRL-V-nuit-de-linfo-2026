@@ -7,6 +7,7 @@ type PlatformerRefs = {
   arenaRef: RefObject<HTMLDivElement | null>;
   playerRef: RefObject<HTMLSpanElement | null>;
   mapRef: RefObject<HTMLElement | null>;
+  jumpHeightRatio?: number;
 };
 
 const PLAYER_WIDTH = 48;
@@ -27,12 +28,17 @@ export default function usePinguPlatformer({
   arenaRef,
   playerRef,
   mapRef,
+  jumpHeightRatio = .25,
 }: PlatformerRefs) {
   useEffect(() => {
     const arena = arenaRef.current;
     const sprite = playerRef.current;
     const map = mapRef.current;
     if (!arena || !sprite || !map) return;
+    const surfaceElements = [
+      ...(map.matches('[data-pingu-surface]') ? [map] : []),
+      ...map.querySelectorAll('[data-pingu-surface]'),
+    ];
 
     const keys = new Set<string>();
     const player = { x: 0, y: 0, vy: 0, grounded: true, facing: 1, ramp: null as number | null };
@@ -50,9 +56,9 @@ export default function usePinguPlatformer({
       const changed = width !== bounds.width || height !== bounds.height;
       width = bounds.width;
       height = bounds.height;
-      jumpSpeed = Math.max(MIN_JUMP_SPEED, Math.sqrt(2 * GRAVITY * height * .25));
+      jumpSpeed = Math.max(MIN_JUMP_SPEED, Math.sqrt(2 * GRAVITY * Math.min(height * jumpHeightRatio, 400)));
 
-      surfaces = Array.from(map!.querySelectorAll('[data-pingu-surface]')).flatMap((element): Surface[] => {
+      surfaces = surfaceElements.flatMap((element): Surface[] => {
         const rect = element.getBoundingClientRect();
         const edge = element.getAttribute('data-pingu-surface');
         const horizontalBounds = {
@@ -94,6 +100,8 @@ export default function usePinguPlatformer({
 
     function onKeyDown(event: KeyboardEvent) {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(event.key)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (event.target instanceof HTMLElement && event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
       keys.add(event.key);
       if (event.key === 'ArrowUp' && !event.repeat && player.grounded) {
@@ -114,6 +122,7 @@ export default function usePinguPlatformer({
     function step(time: number) {
       const dt = Math.min((time - lastTime) / 1000, .033);
       lastTime = time;
+      if (document.querySelector('dialog[open]')) keys.clear();
       const direction = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
       if (direction) player.facing = direction;
 
@@ -196,6 +205,7 @@ export default function usePinguPlatformer({
     arena.focus({ preventScroll: true });
     const observer = new ResizeObserver(measure);
     observer.observe(arena);
+    for (const element of surfaceElements) observer.observe(element);
     const rampObserver = new MutationObserver(measure);
     rampObserver.observe(map, { subtree: true, attributes: true, attributeFilter: ['x1', 'x2', 'y1', 'y2'] });
     window.addEventListener('keydown', onKeyDown);
@@ -211,5 +221,5 @@ export default function usePinguPlatformer({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [arenaRef, playerRef, mapRef]);
+  }, [arenaRef, playerRef, mapRef, jumpHeightRatio]);
 }

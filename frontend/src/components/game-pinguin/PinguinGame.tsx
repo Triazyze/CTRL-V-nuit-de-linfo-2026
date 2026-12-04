@@ -4,17 +4,18 @@ import usePinguPlatformer from './usePinguPlatformer';
 
 type PinguGameProps = {
   mapRef: RefObject<HTMLElement | null>;
+  jumpHeightRatio?: number;
   onExit: () => void;
 };
 
-export default function PinguGame({ mapRef, onExit }: PinguGameProps) {
+export default function PinguGame({ mapRef, jumpHeightRatio, onExit }: PinguGameProps) {
   const arenaRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLSpanElement>(null);
-  usePinguPlatformer({ arenaRef, playerRef, mapRef });
+  usePinguPlatformer({ arenaRef, playerRef, mapRef, jumpHeightRatio });
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onExit();
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onExit();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
