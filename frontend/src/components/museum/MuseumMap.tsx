@@ -110,10 +110,25 @@ export default function MuseumMap() {
         ))}
       </div>
 
-      <div data-museum-gallery="" data-pingu-surface="top" data-casse-brique="gallery" data-casse-shape="rounded" className={`pointer-events-none absolute left-1/2 top-[18%] z-30 box-border flex h-[15%] w-[76%] -translate-x-1/2 flex-col items-center justify-center rounded-[50%_50%_12px_12px] border-2 border-nuit-yellow/90 bg-[#071b66]/90 px-2 text-center shadow-[inset_0_0_20px_#225bea,0_0_22px_#ffda47] transition-all duration-500 lg:top-[33%] lg:h-[27%] lg:w-[23%] lg:rounded-[45%_45%_14px_14px] ${brokenBricks.has('gallery') ? 'scale-75 opacity-0' : ''}`}>
-        <span aria-hidden="true" className="font-display text-xl leading-none text-nuit-yellow drop-shadow-[0_0_12px_#ffda47]">✦</span>
-        <h1 className="m-0 mt-1 font-display text-[clamp(1.3rem,2.4vw,2.7rem)] font-black leading-[1.05] text-white uppercase drop-shadow-[0_0_16px_#83a8ff]">Le mur<br />des époques</h1>
-        <span aria-hidden="true" className="mt-2 h-px w-3/4 bg-gradient-to-r from-transparent via-nuit-yellow to-transparent shadow-[0_0_10px_#ffda47]" />
+      <div className="pointer-events-none absolute left-1/2 top-[25%] z-30 box-border flex h-[9%] w-[76%] -translate-x-1/2 flex-col items-center px-2 pt-2 lg:top-[33%] lg:h-[27%] lg:w-[23%]">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 rounded-[50%_50%_12px_12px] border-2 border-nuit-yellow/90 bg-[#071b66]/90 shadow-[inset_0_0_20px_#225bea,0_0_22px_#ffda47] transition-all duration-500 lg:rounded-[45%_45%_14px_14px] ${brokenBricks.has('gallery') ? 'scale-75 opacity-0' : ''}`}
+        />
+        <Link
+          to="/jeux"
+          inert={casseSiteActive}
+          data-casse-brique="laser"
+          data-casse-shape="rounded"
+          data-pingu-interact=""
+          data-pingu-surface="top"
+          className={`pointer-events-auto absolute bottom-full left-1/2 z-10 box-border flex h-14 w-[62%] min-w-32 -translate-x-1/2 translate-y-1 items-center justify-center gap-2 whitespace-nowrap border-2 border-nuit-yellow bg-[linear-gradient(180deg,#244ba8,#10256e_75%)] px-4 pt-4 font-display text-sm font-black text-nuit-cream no-underline shadow-[inset_0_4px_14px_#70a6ff70,0_0_15px_#ffda4780] [border-radius:50%_50%_0_0_/_100%_100%_0_0] transition-all hover:border-nuit-cream hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-20 lg:w-[68%] lg:text-[clamp(1rem,1.3vw,1.35rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
+        >
+          <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
+        </Link>
+        <div data-museum-gallery="" data-pingu-surface="top" data-casse-brique="gallery" data-casse-shape="rounded" className={`relative flex min-h-0 w-full flex-1 items-center justify-center rounded-b-xl text-center transition-all duration-500 ${brokenBricks.has('gallery') ? 'scale-75 opacity-0' : ''}`}>
+          <h1 className="m-0 font-display text-[clamp(1.25rem,2.2vw,2.4rem)] font-black leading-[1.05] text-white uppercase drop-shadow-[0_0_16px_#83a8ff]">Le mur<br />des époques</h1>
+        </div>
       </div>
 
       <div data-casse-brique="orb-base" data-casse-shape="rounded" aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-[79%] z-7 hidden h-[12%] w-[17%] -translate-x-1/2 rounded-[50%] border-2 border-nuit-yellow/80 bg-[#102c86]/75 shadow-[0_0_24px_#ffda47,inset_0_0_25px_#204bec] transition-all lg:block ${brokenBricks.has('orb-base') ? 'scale-50 opacity-0' : ''}`} />
@@ -122,10 +137,6 @@ export default function MuseumMap() {
         <span aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-cyan-100 bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)] shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] transition-[transform,box-shadow,filter] duration-300 group-hover:scale-125 group-hover:brightness-150 group-hover:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] group-focus-within:scale-125 group-focus-within:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff]" />
         <button type="button" data-casse-orb="" data-pingu-interact="" onClick={startCasseSite} aria-label="Lancer le casse-site avec la boule lumineuse" title="Cliquer sur la boule pour lancer le casse-site" style={{ clipPath: 'circle(50%)' }} className="pointer-events-auto absolute inset-0 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white" />
       </div>
-
-      <Link to="/jeux" inert={casseSiteActive} data-casse-brique="laser" data-casse-shape="rounded" data-pingu-interact="" data-pingu-surface="top" className={`absolute right-[4%] bottom-[5%] z-10 box-border flex h-14 min-w-40 items-center justify-center gap-3 rounded-xl border-2 border-nuit-yellow bg-[#0b236b]/95 px-5 font-display text-base font-black text-nuit-cream no-underline shadow-[0_0_20px_#ffda47,inset_0_0_14px_#3567d7] transition-all hover:brightness-125 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-[5%] lg:bottom-[11%] lg:h-[10%] lg:min-w-[17%] lg:text-[clamp(1rem,1.5vw,1.5rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}>
-        <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
-      </Link>
 
       <div data-pingu-floor="" data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[2%] z-8 h-1 border-t border-nuit-cream/70 bg-nuit-yellow/80 shadow-[0_0_14px_#ffda47]" />
       {isPinguPlaying && !casseSiteActive && <PinguGame mapRef={mapRef} positionRef={pinguPositionRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}

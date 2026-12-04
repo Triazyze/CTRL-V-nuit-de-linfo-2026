@@ -682,16 +682,15 @@ export default function MiniJeu() {
   const profilBoss = bossAffiche ? typesBoss[bossAffiche.type] : undefined;
 
   return (
-    <section className="mini-jeu" aria-labelledby="titre-jeu">
+    <section className="mini-jeu" aria-label="Mémoire 2046">
       <div className="arene-jeu">
         <div
           className="cadre-jeu"
           data-bonus={effetAffiche?.effet.bonus ?? false}
           data-degats={subitDegats}
         >
-          <header className="entete-jeu">
-            <h1 id="titre-jeu">Mémoire 2046</h1>
-            {mode && <div className="infos-jeu">
+          {mode && <header className="entete-jeu">
+            <div className="infos-jeu">
               {mode === 'chrono' && (
                 <span className="chrono-jeu" role="timer">
                   {formaterChrono(chrono.tempsMs)} · {chrono.points} pts
@@ -722,8 +721,8 @@ export default function MiniJeu() {
                 {effetAffiche && <span role="timer"> · {effetAffiche.secondes} s</span>}
               </div>
               <button type="button" className="retour-modes" onClick={() => lancerPartie(null)}>Modes</button>
-            </div>}
-          </header>
+            </div>
+          </header>}
           <div className="surface-jeu">
             <img className="decor-jeu" src={decorsCombat[decor]} alt="" draggable={false} />
             <canvas

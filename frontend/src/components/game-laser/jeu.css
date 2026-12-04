@@ -23,12 +23,6 @@
   background: #101f52;
 }
 
-.entete-jeu h1 {
-  margin: 0;
-  color: var(--color-nuit-yellow);
-  font: 800 clamp(1rem, 2vw, 1.45rem) var(--font-display);
-}
-
 .infos-jeu {
   display: flex;
   flex-wrap: wrap;
