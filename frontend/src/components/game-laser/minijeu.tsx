@@ -60,6 +60,13 @@ type Porte = {
   couleur: string;
 };
 
+const mursOpposes = {
+  ArrowUp: 'ArrowDown',
+  ArrowDown: 'ArrowUp',
+  ArrowLeft: 'ArrowRight',
+  ArrowRight: 'ArrowLeft',
+} as const satisfies Record<Porte['mur'], Porte['mur']>;
+
 function tirerIndice(nombre: number) {
   return Math.floor(Math.random() * nombre);
 }
@@ -70,29 +77,48 @@ function planifierBoss(tranche: number): { salle: number; type: TypeBoss } {
 
   if (tranche === 0) return { salle, type: 'gardien' };
   if (tranche === 1) return { salle, type: 'brute' };
-  return { salle, type: tirerIndice(2) === 0 ? 'gardien' : 'brute' };
+  if (tranche === 2) return { salle, type: 'commandant' };
+  const types: TypeBoss[] = ['gardien', 'brute', 'commandant'];
+  return { salle, type: types[tirerIndice(types.length)] };
 }
 
-function genererPortes(): Porte[] {
-  const mursDisponibles = [...murs];
-  const couleursDisponibles = [...couleursPortes];
-  const nombre = 1 + tirerIndice(2);
+function creerPorte(mur: Porte['mur'], couleur: string): Porte {
+  if (mur === 'ArrowUp' || mur === 'ArrowDown') {
+    const y = mur === 'ArrowUp' ? 0 : hauteur - epaisseur;
+    return { mur, x: (largeur - ouverture) / 2, y, largeur: ouverture, hauteur: epaisseur, couleur };
+  }
 
-  return Array.from({ length: nombre }, () => {
+  const x = mur === 'ArrowLeft' ? 0 : largeur - epaisseur;
+  return { mur, x, y: (hauteur - ouverture) / 2, largeur: epaisseur, hauteur: ouverture, couleur };
+}
+
+function genererPortes(entree?: Porte): Porte[] {
+  const mursDisponibles = murs.filter((mur) => mur !== entree?.mur);
+  const couleursDisponibles = couleursPortes.filter((couleur) => couleur !== entree?.couleur);
+  const nombre = 1 + tirerIndice(2);
+  const portes = entree ? [entree] : [];
+
+  while (portes.length < nombre) {
     const [mur] = mursDisponibles.splice(tirerIndice(mursDisponibles.length), 1);
     const [couleur] = couleursDisponibles.splice(tirerIndice(couleursDisponibles.length), 1);
-    const horizontale = mur === 'ArrowUp' || mur === 'ArrowDown';
-    const longueurMur = horizontale ? largeur : hauteur;
-    const position = (longueurMur - ouverture) / 2;
+    portes.push(creerPorte(mur, couleur));
+  }
 
-    if (horizontale) {
-      const y = mur === 'ArrowUp' ? 0 : hauteur - epaisseur;
-      return { mur, x: position, y, largeur: ouverture, hauteur: epaisseur, couleur };
-    }
+  return portes;
+}
 
-    const x = mur === 'ArrowLeft' ? 0 : largeur - epaisseur;
-    return { mur, x, y: position, largeur: epaisseur, hauteur: ouverture, couleur };
-  });
+function positionEntree(mur: Porte['mur']) {
+  const recul = epaisseur + 4;
+  switch (mur) {
+    case 'ArrowUp':
+      return { x: centreX, y: recul };
+    case 'ArrowDown':
+      return { x: centreX, y: limiteBasse - recul };
+    case 'ArrowLeft':
+      return { x: recul, y: centreY };
+    case 'ArrowRight':
+      return { x: limiteDroite - recul, y: centreY };
+  }
 }
 
 function franchitPorte(porte: Porte, x: number, y: number) {
@@ -207,6 +233,7 @@ export default function MiniJeu() {
     let derniereImage = performance.now();
     let image = 0;
     let salle = 1;
+    let premiereVictoireBoss: number | undefined;
     let trancheBoss = 0;
     let prochainBoss = planifierBoss(trancheBoss);
     let portes = genererPortes();
@@ -428,21 +455,24 @@ export default function MiniJeu() {
       x += vitesseX * secondes;
       y += vitesseY * secondes;
 
-      if (ouverturePortes === 1 && portes.some((porte) => franchitPorte(porte, x, y))) {
+      const porteFranchie = ouverturePortes === 1 ? portes.find((porte) => franchitPorte(porte, x, y)) : undefined;
+      if (porteFranchie) {
         salle += 1;
-        portes = genererPortes();
+        const entree = creerPorte(mursOpposes[porteFranchie.mur], porteFranchie.couleur);
+        portes = genererPortes(entree);
         ouverturePortes = 0;
         setPortesOuvertes(false);
         const typeBoss = salle === prochainBoss.salle ? prochainBoss.type : undefined;
-        preparerSalleCombat(combat, typeBoss, salle);
+        preparerSalleCombat(combat, typeBoss, salle - (premiereVictoireBoss ?? salle));
 
         if (typeBoss) {
           trancheBoss += 1;
           prochainBoss = planifierBoss(trancheBoss);
           afficherBoss();
         }
-        x = centreX;
-        y = centreY;
+        const position = positionEntree(entree.mur);
+        x = position.x;
+        y = position.y;
         vitesseX = 0;
         vitesseY = 0;
 
@@ -468,6 +498,7 @@ export default function MiniJeu() {
       afficherArmeProche();
       if (combat.boss?.vie !== vieBossAvant || combat.boss?.phase !== phaseBossAvant) afficherBoss();
       if (vieBossAvant !== undefined && !combat.boss && combat.vie > 0) {
+        premiereVictoireBoss ??= salle;
         setDecor((courant) => (courant + 1) % decorsCombat.length);
         pauseRenfort = Date.now();
         arreter();

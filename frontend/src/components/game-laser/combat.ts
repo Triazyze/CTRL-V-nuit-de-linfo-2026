@@ -2,6 +2,7 @@ import {
   avancerBoss, blesserBoss, creerBoss, dessinerBoss, tailleBoss, typesBoss, type Boss, type TypeBoss,
 } from './boss';
 import { dessinerSpriteEnnemi, type ImagesEnnemis } from './sprites-ennemis';
+import { degatsDangers } from './dangers-commandant';
 
 export const vieMax = 20;
 export type RenfortBoss = 'degats' | 'cadence' | 'vie';
@@ -30,13 +31,26 @@ export function nomArme(arme: Arme) {
   return armes[arme].nom;
 }
 
+const profilsMobs = {
+  melee: { vie: 2, degats: 1, taille: 28, vitesse: 95, delai: 0 },
+  tireur: { vie: 2, degats: 1, taille: 28, vitesse: 68, delai: 1.35 },
+  mastodonte: { vie: 5, degats: 2, taille: 44, vitesse: 55, delai: 0 },
+  chien: { vie: 1, degats: 1, taille: 24, vitesse: 165, delai: 0 },
+  chat: { vie: 2, degats: 1, taille: 29, vitesse: 115, delai: 0.9 },
+};
+
+type TypeMob = keyof typeof profilsMobs;
+const mobsInitiaux: readonly TypeMob[] = ['melee', 'tireur', 'chien', 'chat'];
+const mobsAvances: readonly TypeMob[] = [...mobsInitiaux, 'mastodonte'];
+
 type Mob = {
-  type: 'melee' | 'tireur';
+  type: TypeMob;
   x: number;
   y: number;
   vie: number;
   degats: number;
   prochainTir: number;
+  sensDeplacement: number;
   armeAuMort?: ArmeAuSol;
 };
 
@@ -50,6 +64,7 @@ type Projectile = {
   expireA: number;
   couleur: string;
   balle?: true;
+  arcEnCiel?: true;
   lourd?: true;
   vague?: { direction: number; cibles: Set<Mob | Boss> };
 };
@@ -87,10 +102,9 @@ type Combat = {
   boss?: Boss;
 };
 
-const tailleMob = 28;
 const rayonTir = 4;
 const rayonTirLourd = 6;
-const porteeContact = 24;
+const couleursArcEnCiel = ['#ff6f94', '#ffd86a', '#7df5ab', '#63b9ff', '#ce90ff'];
 const porteeEpee = 82;
 const angleEpee = Math.PI / 3;
 const dureeCoupEpee = 0.2;
@@ -138,8 +152,9 @@ export function appliquerRenfortBoss(combat: Combat, renfort: RenfortBoss) {
   }
 }
 
-export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, salle = 1) {
+export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, sallesApresPremierBoss = 0) {
   const { largeur, hauteur } = combat;
+  combat.invulnerableJusqua = combat.temps + 0.5;
   combat.projectiles = [];
   combat.eclairs = [];
   combat.soins = [];
@@ -164,15 +179,21 @@ export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, salle =
     };
   }
 
-  const niveauMob = 1 + Math.min(0.5, (salle - 1) * 0.025);
+  const niveauMob = 1 + Math.min(0.75, sallesApresPremierBoss * 0.05);
+  const types = sallesApresPremierBoss > 0 ? mobsAvances : mobsInitiaux;
   const nombreMobs = Math.min(positions.length, 2 + Math.floor(Math.random() * 3));
-  combat.mobs = Array.from({ length: nombreMobs }, () => ({
-    type: Math.random() < 0.5 ? 'melee' : 'tireur',
-    ...tirerPosition(),
-    vie: 2 * niveauMob,
-    degats: niveauMob,
-    prochainTir: combat.temps + 0.9 + Math.random() * 0.85,
-  }));
+  combat.mobs = Array.from({ length: nombreMobs }, () => {
+    const type = types[Math.floor(Math.random() * types.length)];
+    const profil = profilsMobs[type];
+    return {
+      type,
+      ...tirerPosition(),
+      vie: profil.vie * niveauMob,
+      degats: profil.degats * niveauMob,
+      prochainTir: combat.temps + (type === 'chat' ? 0.45 : 0.9) + Math.random() * 0.85,
+      sensDeplacement: Math.random() < 0.5 ? -1 : 1,
+    };
+  });
 
   if (combat.mobs.length && Math.random() < 0.2) {
     const porteur = combat.mobs[Math.floor(Math.random() * combat.mobs.length)];
@@ -282,7 +303,9 @@ function evaluerCoupEpee(combat: Combat) {
   combat.coupEpee = undefined;
 
   for (const mob of combat.mobs) {
-    if (mob.vie > 0 && toucheCone(coup, mob, tailleMob / 2)) mob.vie -= coup.degats;
+    if (mob.vie > 0 && toucheCone(coup, mob, profilsMobs[mob.type].taille / 2)) {
+      mob.vie -= Math.ceil(coup.degats - 1e-9);
+    }
   }
   if (combat.boss && combat.boss.vie > 0 && toucheCone(coup, combat.boss, tailleBoss / 2)) {
     blesserBoss(combat.boss, coup.degats, combat.temps);
@@ -293,7 +316,7 @@ function evaluerCoupEpee(combat: Combat) {
 function blesserJoueur(combat: Combat, degats = 1) {
   if (combat.temps < combat.invulnerableJusqua || combat.vie === 0) return;
 
-  combat.vie = Math.max(0, combat.vie - degats);
+  combat.vie = Math.max(0, combat.vie - Math.ceil(degats - 1e-9));
   combat.invulnerableJusqua = combat.temps + 0.65;
 }
 
@@ -333,7 +356,7 @@ function evaluerTirRailgun(combat: Combat) {
   const ennemis = combat.boss ? [combat.boss, ...combat.mobs] : combat.mobs;
   for (const ennemi of ennemis) {
     if (ennemi.vie <= 0) continue;
-    const rayon = ('phase' in ennemi ? tailleBoss : tailleMob) / 2;
+    const rayon = ('phase' in ennemi ? tailleBoss : profilsMobs[ennemi.type].taille) / 2;
     const [entreeX, sortieX] = intervalleRayon(tir.x, dx, ennemi.x, rayon);
     const [entreeY, sortieY] = intervalleRayon(tir.y, dy, ennemi.y, rayon);
     const entree = Math.max(0, entreeX, entreeY);
@@ -348,10 +371,34 @@ function evaluerTirRailgun(combat: Combat) {
   if (cible && 'phase' in cible) {
     blesserBoss(cible, tir.degats, combat.temps);
   } else if (cible) {
-    cible.vie -= tir.degats;
+    cible.vie -= Math.ceil(tir.degats - 1e-9);
   }
 
   combat.eclairs.push({ x: tir.x, y: tir.y, direction: tir.direction, distance, expireA: combat.temps + 0.11 });
+}
+
+function deplacerTireur(combat: Combat, mob: Mob, joueurX: number, joueurY: number, secondes: number) {
+  const dx = joueurX - mob.x;
+  const dy = joueurY - mob.y;
+  const distance = Math.hypot(dx, dy);
+  const versX = distance > 0 ? dx / distance : 1;
+  const versY = distance > 0 ? dy / distance : 0;
+  const estChat = mob.type === 'chat';
+  const recule = distance < (estChat ? 145 : 110);
+  const radial = recule ? -1 : Number(!estChat && distance > 200);
+  const lateral = mob.sensDeplacement * (estChat && recule ? 0.35 : 1);
+  const directionX = versX * radial - versY * lateral;
+  const directionY = versY * radial + versX * lateral;
+
+  const { taille, vitesse } = profilsMobs[mob.type];
+  const marge = taille / 2;
+  const pas = vitesse * secondes;
+  const longueur = Math.hypot(directionX, directionY);
+  const x = Math.max(marge, Math.min(combat.largeur - marge, mob.x + (directionX / longueur) * pas));
+  const y = Math.max(marge, Math.min(combat.hauteur - marge, mob.y + (directionY / longueur) * pas));
+  if (Math.hypot(x - mob.x, y - mob.y) < pas * 0.4) mob.sensDeplacement *= -1;
+  mob.x = x;
+  mob.y = y;
 }
 
 export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number, secondes: number) {
@@ -375,6 +422,10 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
   const boss = combat.boss;
   if (boss && boss.vie > 0) {
     const salve = avancerBoss(boss, combat.temps, joueurX, joueurY, secondes, combat);
+    if (boss.dangers) {
+      const impact = degatsDangers(boss.dangers, combat.temps, joueurX, joueurY, tailleJoueur / 2);
+      if (impact > 0) blesserJoueur(combat, impact);
+    }
     const degats = typesBoss[boss.type].degats;
     const limiteContact = (tailleBoss + tailleJoueur) / 2;
     if (Math.abs(joueurX - boss.x) < limiteContact && Math.abs(joueurY - boss.y) < limiteContact) {
@@ -394,22 +445,29 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
 
   for (const mob of combat.mobs) {
     if (mob.vie <= 0) continue;
-    if (mob.type === 'melee') {
+    const profil = profilsMobs[mob.type];
+    if (profil.delai === 0) {
       const dx = joueurX - mob.x;
       const dy = joueurY - mob.y;
       const distance = Math.hypot(dx, dy);
 
-      const pas = Math.min(95 * secondes, Math.max(0, distance - porteeContact));
+      const porteeContact = (profil.taille + tailleJoueur) / 2 - 2;
+      const pas = Math.min(profil.vitesse * secondes, Math.max(0, distance - porteeContact));
 
       if (pas > 0) {
         mob.x += (dx / distance) * pas;
         mob.y += (dy / distance) * pas;
       }
       if (distance - pas <= porteeContact) blesserJoueur(combat, mob.degats);
-    } else if (combat.temps >= mob.prochainTir) {
+      continue;
+    }
+
+    deplacerTireur(combat, mob, joueurX, joueurY, secondes);
+    if (combat.temps >= mob.prochainTir) {
       const angle = Math.atan2(joueurY - mob.y, joueurX - mob.x);
-      ajouterProjectile(combat, 'mob', mob.x, mob.y, angle, 165, mob.degats);
-      mob.prochainTir = combat.temps + 1.35;
+      const tir = ajouterProjectile(combat, 'mob', mob.x, mob.y, angle, 165, mob.degats);
+      if (mob.type === 'chat') tir.arcEnCiel = true;
+      mob.prochainTir = combat.temps + profil.delai;
     }
   }
 
@@ -445,9 +503,9 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
     }
 
     for (const mob of combat.mobs) {
-      if (mob.vie <= 0 || vague?.cibles.has(mob) || !touche(tir, mob.x, mob.y, tailleMob)) continue;
+      if (mob.vie <= 0 || vague?.cibles.has(mob) || !touche(tir, mob.x, mob.y, profilsMobs[mob.type].taille)) continue;
 
-      mob.vie -= tir.degats;
+      mob.vie -= Math.ceil(tir.degats - 1e-9);
       if (!vague) return false;
       vague.cibles.add(mob);
     }
@@ -551,7 +609,7 @@ export function dessinerSpriteArme(
 export function dessinerCombat(
   contexte: CanvasRenderingContext2D, combat: Combat, images: ImagesArmes, ennemis: ImagesEnnemis,
 ) {
-  if (combat.boss) dessinerBoss(contexte, combat.boss, combat.temps, ennemis);
+  if (combat.boss) dessinerBoss(contexte, combat.boss, combat.temps, ennemis, combat.largeur);
 
   for (const soin of combat.soins) {
     contexte.beginPath();
@@ -584,6 +642,7 @@ export function dessinerCombat(
   }
 
   for (const mob of combat.mobs) {
+    const tailleMob = profilsMobs[mob.type].taille;
     if (dessinerSpriteEnnemi(contexte, ennemis, mob.type, mob.x, mob.y, tailleMob + 4)) continue;
 
     contexte.fillStyle = mob.type === 'melee' ? '#f06472' : '#ad8bfa';
@@ -622,6 +681,18 @@ export function dessinerCombat(
       contexte.beginPath();
       contexte.arc(tir.x, tir.y, rayonVague, tir.vague.direction - 1.2, tir.vague.direction + 1.2);
       contexte.stroke();
+      contexte.restore();
+    } else if (tir.arcEnCiel) {
+      contexte.save();
+      contexte.translate(tir.x, tir.y);
+      contexte.rotate(Math.atan2(tir.vitesseY, tir.vitesseX));
+      contexte.lineWidth = 1.5;
+      couleursArcEnCiel.forEach((couleur, index) => {
+        contexte.beginPath();
+        contexte.strokeStyle = couleur;
+        contexte.arc(-3, 0, 3 + index * 1.3, -1.15, 1.15);
+        contexte.stroke();
+      });
       contexte.restore();
     } else if (tir.balle) {
       contexte.save();
