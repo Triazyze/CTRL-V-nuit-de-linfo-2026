@@ -37,6 +37,7 @@ export function useCoffeeNavigate() {
 
       let navigating = false;
       let skipButton: HTMLButtonElement | null = null;
+      let overlay: HTMLElement | null = null;
       const showDestination = async () => {
         if (navigating) return;
         navigating = true;
@@ -48,6 +49,9 @@ export function useCoffeeNavigate() {
         if (!loader.isOpen) return;
         loader.stop();
         void showDestination();
+      };
+      const onOverlayClick = (clickEvent: globalThis.MouseEvent) => {
+        if (clickEvent.target === overlay && !navigating) loader.stop();
       };
       const onCoffeeKeyDown = (keyEvent: KeyboardEvent) => {
         if (!loader.isOpen || !skipButton) return;
@@ -78,6 +82,7 @@ export function useCoffeeNavigate() {
         onServed: showDestination,
         onClose: () => {
           document.removeEventListener('keydown', onCoffeeKeyDown, true);
+          overlay?.removeEventListener('click', onOverlayClick);
           skipButton = null;
           if (current === loader) current = null;
         },
@@ -86,7 +91,9 @@ export function useCoffeeNavigate() {
       // Enregistré avant le piège à focus du plugin pour inclure « Passer » dans Tab.
       document.addEventListener('keydown', onCoffeeKeyDown, true);
       current = loader.start();
-      const dialog = document.querySelector<HTMLElement>('.litha-overlay .litha-dialog');
+      overlay = document.querySelector<HTMLElement>('.litha-overlay');
+      overlay?.addEventListener('click', onOverlayClick);
+      const dialog = overlay?.querySelector<HTMLElement>('.litha-dialog');
       if (dialog) {
         skipButton = document.createElement('button');
         skipButton.type = 'button';

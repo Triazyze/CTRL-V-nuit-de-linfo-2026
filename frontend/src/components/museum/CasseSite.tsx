@@ -3,10 +3,13 @@ import { createPortal } from 'react-dom';
 
 type Props = {
   mapRef: RefObject<HTMLElement | null>;
+  backgroundRef: RefObject<HTMLDivElement | null>;
   onBreak: (id: string) => void;
   onQuit: () => void;
   onRestart: (cleared: boolean) => void;
   ballSpeed: number;
+  score: number;
+  hyperMode: boolean;
 };
 
 type Phase = 'countdown' | 'ready' | 'playing' | 'won' | 'lost';
@@ -75,15 +78,15 @@ function hitsSvgShape(element: SVGGeometryElement, x: number, y: number) {
   return false;
 }
 
-export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpeed }: Props) {
+export default function CasseSite({ mapRef, backgroundRef, onBreak, onQuit, onRestart, ballSpeed, score, hyperMode }: Props) {
   const arenaRef = useRef<HTMLDivElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
   const paddleRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<{ move: (clientX: number) => void; launch: () => void } | null>(null);
   const [phase, setPhase] = useState<Phase>('countdown');
   const [countdown, setCountdown] = useState(3);
-  const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
+  const speed = ballSpeed * (hyperMode ? 6 : 1.5);
 
   useEffect(() => {
     const arena = arenaRef.current;
@@ -106,10 +109,11 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
     const keys = new Set<string>();
     const size = { width: arena.clientWidth, height: arena.clientHeight };
     const paddle = { x: (size.width - PADDLE_WIDTH) / 2 };
-    const ball = { x: orb ? orb.left + orb.width / 2 - bounds.left : size.width / 2, y: orb ? orb.top + orb.height / 2 - bounds.top : size.height / 2, vx: ballSpeed * LAUNCH_X, vy: -ballSpeed * LAUNCH_Y };
+    const ball = { x: orb ? orb.left + orb.width / 2 - bounds.left : size.width / 2, y: orb ? orb.top + orb.height / 2 - bounds.top : size.height / 2, vx: speed * LAUNCH_X, vy: -speed * LAUNCH_Y };
     let currentPhase: Phase = 'countdown';
     let remainingLives = 3;
     let frame = 0;
+    let shakeAnimation: Animation | null = null;
     let previousTime = performance.now();
     let seconds = 3;
     const countdownTimer = window.setInterval(() => {
@@ -124,23 +128,36 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
 
     function explode(x: number, y: number) {
       const burst = document.createElement('div');
-      burst.className = 'pointer-events-none absolute h-2 w-2 rounded-full bg-nuit-yellow shadow-[0_0_16px_#ffda47]';
-      burst.style.left = `${x - 4}px`;
-      burst.style.top = `${y - 4}px`;
+      burst.className = `pointer-events-none absolute rounded-full bg-nuit-yellow ${hyperMode ? 'h-3 w-3 shadow-[0_0_28px_#ffda47]' : 'h-2 w-2 shadow-[0_0_16px_#ffda47]'}`;
+      burst.style.left = `${x - (hyperMode ? 6 : 4)}px`;
+      burst.style.top = `${y - (hyperMode ? 6 : 4)}px`;
       arena!.appendChild(burst);
-      for (let index = 0; index < 8; index += 1) {
+      const sparkCount = hyperMode ? 24 : 8;
+      const reach = hyperMode ? 170 : 55;
+      for (let index = 0; index < sparkCount; index += 1) {
         const spark = burst.cloneNode(false) as HTMLDivElement;
-        const angle = index * Math.PI / 4;
+        const angle = index * Math.PI * 2 / sparkCount;
+        if (hyperMode) spark.style.backgroundColor = `hsl(${index * 360 / sparkCount} 100% 65%)`;
         arena!.appendChild(spark);
         spark.animate([
           { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-          { transform: `translate(${Math.cos(angle) * 55}px, ${Math.sin(angle) * 55}px) scale(0)`, opacity: 0 },
-        ], { duration: 480, easing: 'ease-out' }).onfinish = () => spark.remove();
+          { transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach}px) scale(0)`, opacity: 0 },
+        ], { duration: hyperMode ? 760 : 480, easing: 'ease-out' }).onfinish = () => spark.remove();
       }
       burst.animate([
         { transform: 'scale(1)', opacity: 0.8 },
-        { transform: 'scale(6)', opacity: 0 },
-      ], { duration: 340, easing: 'ease-out' }).onfinish = () => burst.remove();
+        { transform: `scale(${hyperMode ? 18 : 6})`, opacity: 0 },
+      ], { duration: hyperMode ? 600 : 340, easing: 'ease-out' }).onfinish = () => burst.remove();
+      if (hyperMode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        shakeAnimation?.cancel();
+        shakeAnimation = backgroundRef.current?.animate([
+          { transform: 'translate(0, 0) scale(1.025)' },
+          { transform: 'translate(7px, -5px) scale(1.025)' },
+          { transform: 'translate(-6px, 4px) scale(1.025)' },
+          { transform: 'translate(4px, -2px) scale(1.025)' },
+          { transform: 'translate(0, 0) scale(1)' },
+        ], { duration: 240, easing: 'ease-out' }) ?? null;
+      }
     }
 
     function paddleY() {
@@ -156,8 +173,8 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
       paddle.x = Math.max(0, Math.min(size.width - PADDLE_WIDTH, paddle.x));
       ball.x = paddle.x + PADDLE_WIDTH / 2;
       ball.y = paddleY() - BALL_RADIUS - 2;
-      ball.vx = ballSpeed * LAUNCH_X * (Math.random() < 0.5 ? -1 : 1);
-      ball.vy = -ballSpeed * LAUNCH_Y;
+      ball.vx = speed * LAUNCH_X * (Math.random() < 0.5 ? -1 : 1);
+      ball.vy = -speed * LAUNCH_Y;
       currentPhase = 'ready';
       setPhase('ready');
       draw();
@@ -213,73 +230,77 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
         ball.x = paddle.x + PADDLE_WIDTH / 2;
         ball.y = paddleY() - BALL_RADIUS - 2;
       } else if (currentPhase === 'playing') {
-        const oldX = ball.x;
-        const oldY = ball.y;
-        ball.x += ball.vx * dt;
-        ball.y += ball.vy * dt;
+        // Plusieurs petits pas empêchent la balle rapide de traverser les éléments fins.
+        const steps = Math.ceil(dt / 0.008);
+        for (let index = 0; index < steps && currentPhase === 'playing'; index += 1) {
+          const slice = dt / steps;
+          const oldX = ball.x;
+          const oldY = ball.y;
+          ball.x += ball.vx * slice;
+          ball.y += ball.vy * slice;
 
-        if (ball.x < BALL_RADIUS || ball.x > size.width - BALL_RADIUS) {
-          ball.x = Math.max(BALL_RADIUS, Math.min(size.width - BALL_RADIUS, ball.x));
-          ball.vx *= -1;
-        }
-        if (ball.y < BALL_RADIUS) {
-          ball.y = BALL_RADIUS;
-          ball.vy = Math.abs(ball.vy);
-        }
-
-        if (ball.vy > 0 && oldY + BALL_RADIUS <= paddleY() && ball.y + BALL_RADIUS >= paddleY()
-          && ball.x >= paddle.x - BALL_RADIUS && ball.x <= paddle.x + PADDLE_WIDTH + BALL_RADIUS) {
-          const angle = ((ball.x - paddle.x) / PADDLE_WIDTH - 0.5) * 1.8;
-          ball.vx = Math.sin(angle) * ballSpeed;
-          ball.vy = -Math.cos(angle) * ballSpeed;
-          ball.y = paddleY() - BALL_RADIUS;
-        }
-
-        const arenaBounds = arena!.getBoundingClientRect();
-        for (const element of targets) {
-          const id = element.dataset.casseBrique;
-          if (!id || broken.has(id)) continue;
-          const rect = element.getBoundingClientRect();
-          const left = rect.left - arenaBounds.left;
-          const top = rect.top - arenaBounds.top;
-          const nearestX = Math.max(left, Math.min(ball.x, left + rect.width));
-          const nearestY = Math.max(top, Math.min(ball.y, top + rect.height));
-          if ((ball.x - nearestX) ** 2 + (ball.y - nearestY) ** 2 > BALL_RADIUS ** 2) continue;
-          const screenX = ball.x + arenaBounds.left;
-          const screenY = ball.y + arenaBounds.top;
-          if (element instanceof SVGGeometryElement && !hitsSvgShape(element, screenX, screenY)) continue;
-          if (element.dataset.casseShape === 'circle') {
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            const radius = Math.min(rect.width, rect.height) / 2;
-            if (Math.hypot(screenX - centerX, screenY - centerY) > radius + BALL_RADIUS) continue;
+          if (ball.x < BALL_RADIUS || ball.x > size.width - BALL_RADIUS) {
+            ball.x = Math.max(BALL_RADIUS, Math.min(size.width - BALL_RADIUS, ball.x));
+            ball.vx *= -1;
           }
-          if (element.dataset.casseShape === 'rounded' && !hitsRoundedCard(element, rect, screenX, screenY)) continue;
-
-          broken.add(id);
-          onBreak(id);
-          explode(nearestX, nearestY);
-          setScore(broken.size * 100);
-          // La bordure de la navbar se brise sans renvoyer la balle : l'accueil reste atteignable.
-          if (id !== 'nav-bar') {
-            if (oldY + BALL_RADIUS <= top || oldY - BALL_RADIUS >= top + rect.height) ball.vy *= -1;
-            else if (oldX + BALL_RADIUS <= left || oldX - BALL_RADIUS >= left + rect.width) ball.vx *= -1;
-            else ball.vy *= -1;
+          if (ball.y < BALL_RADIUS) {
+            ball.y = BALL_RADIUS;
+            ball.vy = Math.abs(ball.vy);
           }
-          if (broken.size === targets.length) {
-            currentPhase = 'won';
-            setPhase('won');
-          }
-          break;
-        }
 
-        if (ball.y - BALL_RADIUS > size.height) {
-          remainingLives -= 1;
-          setLives(remainingLives);
-          if (remainingLives === 0) {
-            currentPhase = 'lost';
-            setPhase('lost');
-          } else resetBall();
+          if (ball.vy > 0 && oldY + BALL_RADIUS <= paddleY() && ball.y + BALL_RADIUS >= paddleY()
+            && ball.x >= paddle.x - BALL_RADIUS && ball.x <= paddle.x + PADDLE_WIDTH + BALL_RADIUS) {
+            const angle = ((ball.x - paddle.x) / PADDLE_WIDTH - 0.5) * 1.8;
+            ball.vx = Math.sin(angle) * speed;
+            ball.vy = -Math.cos(angle) * speed;
+            ball.y = paddleY() - BALL_RADIUS;
+          }
+
+          const arenaBounds = arena!.getBoundingClientRect();
+          for (const element of targets) {
+            const id = element.dataset.casseBrique;
+            if (!id || broken.has(id)) continue;
+            const rect = element.getBoundingClientRect();
+            const left = rect.left - arenaBounds.left;
+            const top = rect.top - arenaBounds.top;
+            const nearestX = Math.max(left, Math.min(ball.x, left + rect.width));
+            const nearestY = Math.max(top, Math.min(ball.y, top + rect.height));
+            if ((ball.x - nearestX) ** 2 + (ball.y - nearestY) ** 2 > BALL_RADIUS ** 2) continue;
+            const screenX = ball.x + arenaBounds.left;
+            const screenY = ball.y + arenaBounds.top;
+            if (element instanceof SVGGeometryElement && !hitsSvgShape(element, screenX, screenY)) continue;
+            if (element.dataset.casseShape === 'circle') {
+              const centerX = rect.left + rect.width / 2;
+              const centerY = rect.top + rect.height / 2;
+              const radius = Math.min(rect.width, rect.height) / 2;
+              if (Math.hypot(screenX - centerX, screenY - centerY) > radius + BALL_RADIUS) continue;
+            }
+            if (element.dataset.casseShape === 'rounded' && !hitsRoundedCard(element, rect, screenX, screenY)) continue;
+
+            broken.add(id);
+            onBreak(id);
+            explode(nearestX, nearestY);
+            // La bordure de la navbar se brise sans renvoyer la balle : l'accueil reste atteignable.
+            if (id !== 'nav-bar') {
+              if (oldY + BALL_RADIUS <= top || oldY - BALL_RADIUS >= top + rect.height) ball.vy *= -1;
+              else if (oldX + BALL_RADIUS <= left || oldX - BALL_RADIUS >= left + rect.width) ball.vx *= -1;
+              else ball.vy *= -1;
+            }
+            if (broken.size === targets.length) {
+              currentPhase = 'won';
+              setPhase('won');
+            }
+            break;
+          }
+
+          if (ball.y - BALL_RADIUS > size.height) {
+            remainingLives -= 1;
+            setLives(remainingLives);
+            if (remainingLives === 0) {
+              currentPhase = 'lost';
+              setPhase('lost');
+            } else resetBall();
+          }
         }
       }
 
@@ -305,13 +326,14 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
     return () => {
       window.clearInterval(countdownTimer);
       cancelAnimationFrame(frame);
+      shakeAnimation?.cancel();
       observer.disconnect();
       controlsRef.current = null;
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [mapRef, onBreak, onQuit, ballSpeed]);
+  }, [mapRef, backgroundRef, onBreak, onQuit, speed, hyperMode]);
 
   return createPortal((
     <div
@@ -335,7 +357,7 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpee
         Quitter ✕
       </button>
       <div ref={paddleRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-4 w-32 rounded-full border-2 border-nuit-yellow bg-nuit-cyan shadow-[0_0_20px_#55cbd6] will-change-transform" />
-      <div ref={ballRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-7 w-7 rounded-full border-2 border-cyan-100 bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)] shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] will-change-transform" />
+      <div ref={ballRef} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 h-7 w-7 rounded-full border-2 border-cyan-100 shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] will-change-transform ${hyperMode ? 'hyper-ball' : 'bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)]'}`} />
       {phase === 'countdown' && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-nuit-night/25 text-center">
           <span className="font-display text-8xl font-black text-nuit-yellow drop-shadow-[0_0_25px_#ffda47]" aria-live="assertive">{countdown}</span>

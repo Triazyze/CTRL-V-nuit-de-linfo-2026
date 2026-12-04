@@ -28,11 +28,10 @@ export default function Confidentialite() {
         </p>
       </InfoPanel>
 
-      <InfoPanel title="Contributeurs et GitHub">
+      <InfoPanel title="Contributeurs et dépôt">
         <p>
-          La page <Link className={infoLinkClass} to="/a-propos">À propos</Link> affiche la liste des contributeurs du projet : leurs noms et photos de
-          profil sont chargés depuis l'API publique de GitHub (github.com), ce qui transmet votre
-          adresse IP à GitHub.
+          La page <Link className={infoLinkClass} to="/a-propos">À propos</Link> affiche une liste fixe des membres de l’équipe, sans appel à GitHub.
+          Les liens vers le code source et les profils ouvrent GitHub uniquement si vous cliquez dessus.
         </p>
       </InfoPanel>
 

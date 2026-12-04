@@ -55,7 +55,17 @@ body::before {
   to { filter: brightness(1.28); }
 }
 
+.hyper-ball {
+  background: conic-gradient(#ff4d7d, #ffdb4d, #75ff70, #55dfff, #a76bff, #ff4d7d);
+  animation: hyper-ball-colors 1s linear infinite;
+}
+
+@keyframes hyper-ball-colors {
+  to { filter: hue-rotate(360deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
   .museum-orb { animation: none; }
+  .hyper-ball { animation: none; }
 }
