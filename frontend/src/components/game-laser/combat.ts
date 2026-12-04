@@ -1,6 +1,7 @@
 import {
   avancerBoss, blesserBoss, creerBoss, dessinerBoss, tailleBoss, typesBoss, type Boss, type TypeBoss,
 } from './boss';
+import { dessinerSpriteEnnemi, type ImagesEnnemis } from './sprites-ennemis';
 
 export const vieMax = 20;
 
@@ -16,7 +17,7 @@ type ArmeAuSol = Exclude<Arme, 'standard'>;
 export const armesAuSol: readonly ArmeAuSol[] = ['pompe', 'laser', 'epee'];
 
 export const spritesArmes = {
-  pompe: { url: '/shotgun.jpeg', x: 54, y: 222, largeur: 1296, hauteur: 332 },
+  pompe: { url: '/shotgun.jpeg', x: 84, y: 285, largeur: 1254, hauteur: 222 },
   laser: { url: '/railgun-transparent.png', x: 210, y: 4, largeur: 1360, hauteur: 924 },
   epee: { url: '/epee-memoire.png', x: 30, y: 35, largeur: 2111, hauteur: 653 },
 } satisfies Record<ArmeAuSol, { url: string; x: number; y: number; largeur: number; hauteur: number }>;
@@ -68,12 +69,13 @@ type Combat = {
   mobs: Mob[];
   projectiles: Projectile[];
   eclairs: Eclair[];
+  soins: { x: number; y: number }[];
   tirRailgun?: AttaqueDirigee;
   coupEpee?: AttaqueDirigee;
   coupAffiche?: AttaqueDirigee & { expireA: number };
   prochaineVague: number;
   arme: Arme;
-  ramassage?: { arme: ArmeAuSol; x: number; y: number };
+  ramassage?: { arme: Arme; x: number; y: number };
   boss?: Boss;
 };
 
@@ -84,6 +86,8 @@ const porteeEpee = 53;
 const angleEpee = 1.05;
 const rayonVague = 20;
 const delaiVague = 5;
+const rayonSoin = 12;
+const vieParSoin = 3;
 const largeurRamassage = 88;
 const hauteurRamassage = 48;
 
@@ -99,6 +103,7 @@ export function creerCombat(largeur: number, hauteur: number): Combat {
     mobs: [],
     projectiles: [],
     eclairs: [],
+    soins: [],
     arme: 'standard',
   };
   preparerSalleCombat(combat);
@@ -109,6 +114,7 @@ export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss) {
   const { largeur, hauteur } = combat;
   combat.projectiles = [];
   combat.eclairs = [];
+  combat.soins = [];
   combat.tirRailgun = undefined;
   combat.coupEpee = undefined;
   combat.coupAffiche = undefined;
@@ -144,6 +150,29 @@ export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss) {
   }
 }
 
+export function ramassageProche(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number) {
+  const ramassage = combat.ramassage;
+  if (
+    ramassage &&
+    Math.abs(joueurX - ramassage.x) <= (largeurRamassage + tailleJoueur) / 2 &&
+    Math.abs(joueurY - ramassage.y) <= (hauteurRamassage + tailleJoueur) / 2
+  ) {
+    return ramassage;
+  }
+}
+
+export function echangerArme(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number) {
+  if (combat.vie === 0) return false;
+
+  const ramassage = ramassageProche(combat, joueurX, joueurY, tailleJoueur);
+  if (!ramassage || ramassage.arme === combat.arme) return false;
+
+  const armePrecedente = combat.arme;
+  combat.arme = ramassage.arme;
+  ramassage.arme = armePrecedente;
+  return true;
+}
+
 export function salleTerminee(combat: Combat) {
   return !combat.boss && combat.mobs.length === 0;
 }
@@ -177,7 +206,7 @@ export function tirerJoueur(
   const arme = armes[combat.arme];
   const direction = Math.atan2(cibleY - y, cibleX - x);
   if (combat.arme === 'laser') {
-    combat.tirRailgun = { x, y, direction, degats: degats / 2 };
+    combat.tirRailgun = { x, y, direction, degats };
   } else if (combat.arme === 'epee') {
     combat.coupEpee = { x, y, direction, degats: degats * 2 };
   } else {
@@ -293,15 +322,14 @@ function evaluerTirRailgun(combat: Combat) {
 export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, tailleJoueur: number, secondes: number) {
   combat.temps += secondes;
 
-  const ramassage = combat.ramassage;
-  if (
-    ramassage &&
-    Math.abs(joueurX - ramassage.x) <= (largeurRamassage + tailleJoueur) / 2 &&
-    Math.abs(joueurY - ramassage.y) <= (hauteurRamassage + tailleJoueur) / 2
-  ) {
-    combat.arme = ramassage.arme;
-    combat.ramassage = undefined;
-    combat.prochainTirJoueur = combat.temps;
+  if (combat.vie > 0 && combat.vie < vieMax) {
+    combat.soins = combat.soins.filter((soin) => {
+      const distance = Math.hypot(joueurX - soin.x, joueurY - soin.y);
+      if (combat.vie === vieMax || distance > rayonSoin + tailleJoueur / 2) return true;
+
+      combat.vie = Math.min(vieMax, combat.vie + vieParSoin);
+      return false;
+    });
   }
 
   evaluerTirRailgun(combat);
@@ -382,6 +410,14 @@ export function avancerCombat(combat: Combat, joueurX: number, joueurY: number, 
   combat.mobs = combat.mobs.filter((mob) => {
     if (mob.vie > 0) return true;
 
+    if (Math.random() < 0.2) {
+      const y = mob.armeAuMort ? mob.y + (mob.y < combat.hauteur / 2 ? 44 : -44) : mob.y;
+      combat.soins.push({
+        x: Math.max(rayonSoin, Math.min(combat.largeur - rayonSoin, mob.x)),
+        y: Math.max(rayonSoin, Math.min(combat.hauteur - rayonSoin, y)),
+      });
+    }
+
     if (mob.armeAuMort) {
       const margeX = largeurRamassage / 2;
       const margeY = hauteurRamassage / 2 + 18;
@@ -442,18 +478,19 @@ export function dessinerSpriteArme(
   if (arme === 'pompe') {
     // Contour dans les coordonnées du JPEG, avec l’ouverture du pontet.
     contourPompe ??= new Path2D(
-      'M73 362 Q80 353 106 352 L306 335 Q317 333 330 341 Q362 357 393 331 ' +
-      'L459 295 Q495 269 540 263 L735 263 L736 274 L1257 276 ' +
-      'Q1269 270 1277 250 Q1286 241 1299 241 Q1309 241 1315 259 L1320 276 ' +
-      'L1328 278 Q1334 283 1334 296 L1334 315 Q1334 323 1329 325 L1193 325 ' +
-      'L1197 331 L1210 335 Q1218 339 1217 357 L1213 370 Q1209 377 1195 377 ' +
-      'L1104 391 Q1099 395 1084 396 L880 394 Q865 393 866 377 L737 377 L736 382 ' +
-      'L586 381 Q575 387 568 405 Q562 418 553 422 L508 423 Q491 423 486 408 L482 382 ' +
-      'Q475 375 462 377 Q445 383 426 397 Q408 407 399 437 L389 459 ' +
-      'Q372 464 347 456 L318 451 Q298 449 277 456 L106 530 Q84 537 75 535 ' +
-      'Q70 530 72 508 Z ' +
-      'M520 383 Q538 374 558 383 Q566 390 559 406 Q553 417 542 417 L514 416 ' +
-      'Q508 410 509 400 Q510 390 520 383 Z',
+      'M94 373 Q98 367 122 365 L293 353 Q312 352 327 357 Q344 364 363 354 ' +
+      'L413 328 Q449 307 482 306 L657 307 L663 312 L1258 322 ' +
+      'Q1267 317 1275 306 Q1284 293 1295 293 Q1307 293 1317 318 ' +
+      'L1325 321 Q1331 325 1331 336 Q1331 348 1328 352 L1162 352 ' +
+      'Q1168 356 1167 371 Q1164 387 1153 391 L1081 394 ' +
+      'Q1070 406 1047 405 L875 403 Q859 401 858 389 L552 389 ' +
+      'L527 404 Q506 421 490 420 L467 419 Q451 419 445 407 L438 388 ' +
+      'Q410 389 391 398 Q370 413 356 443 Q334 445 312 439 Q298 434 280 443 ' +
+      'L120 493 Q108 498 96 499 Q90 498 93 473 Z ' +
+      'M471 391 Q484 384 499 391 Q511 396 509 405 Q503 415 491 416 L475 415 ' +
+      'Q467 409 468 401 Q468 396 471 391 Z ' +
+      'M454 393 Q457 389 462 390 L460 400 Q457 408 466 415 ' +
+      'Q456 416 453 407 Q451 400 454 393 Z',
     );
     contexte.clip(contourPompe, 'evenodd');
   }
@@ -463,19 +500,42 @@ export function dessinerSpriteArme(
   contexte.restore();
 }
 
-export function dessinerCombat(contexte: CanvasRenderingContext2D, combat: Combat, images: ImagesArmes) {
-  if (combat.boss) dessinerBoss(contexte, combat.boss, combat.temps);
+export function dessinerCombat(
+  contexte: CanvasRenderingContext2D, combat: Combat, images: ImagesArmes, ennemis: ImagesEnnemis,
+) {
+  if (combat.boss) dessinerBoss(contexte, combat.boss, combat.temps, ennemis);
+
+  for (const soin of combat.soins) {
+    contexte.beginPath();
+    contexte.arc(soin.x, soin.y, rayonSoin, 0, Math.PI * 2);
+    contexte.fillStyle = '#14543d';
+    contexte.fill();
+    contexte.strokeStyle = '#70f5a8';
+    contexte.lineWidth = 2;
+    contexte.stroke();
+    contexte.fillStyle = '#a4ffbf';
+    contexte.fillRect(soin.x - 6, soin.y - 2, 12, 4);
+    contexte.fillRect(soin.x - 2, soin.y - 6, 4, 12);
+  }
 
   if (combat.ramassage) {
     const { arme, x, y } = combat.ramassage;
     const bordHaut = y - hauteurRamassage / 2;
-    const couleursRamassage = { pompe: '#b88463', laser: '#5c9cae', epee: '#83d7ba' };
+    const couleursRamassage = { standard: '#9dc8db', pompe: '#b88463', laser: '#5c9cae', epee: '#83d7ba' };
     contexte.strokeStyle = couleursRamassage[arme];
     contexte.lineWidth = 1;
     contexte.beginPath();
     contexte.ellipse(x, y + hauteurRamassage / 2 - 3, 32, 5, 0, 0, Math.PI * 2);
     contexte.stroke();
-    dessinerSpriteArme(contexte, arme, images[arme], x, y, largeurRamassage, hauteurRamassage);
+    if (arme === 'standard') {
+      contexte.fillStyle = '#9dc8db';
+      contexte.fillRect(x - 15, y - 6, 33, 7);
+      contexte.fillRect(x - 11, y, 7, 11);
+      contexte.fillStyle = '#e2fdff';
+      contexte.fillRect(x + 4, y - 4, 9, 3);
+    } else {
+      dessinerSpriteArme(contexte, arme, images[arme], x, y, largeurRamassage, hauteurRamassage);
+    }
     contexte.fillStyle = '#edf7fc';
     contexte.font = '12px system-ui, sans-serif';
     contexte.textAlign = 'center';
@@ -484,6 +544,8 @@ export function dessinerCombat(contexte: CanvasRenderingContext2D, combat: Comba
   }
 
   for (const mob of combat.mobs) {
+    if (dessinerSpriteEnnemi(contexte, ennemis, mob.type, mob.x, mob.y, tailleMob + 4)) continue;
+
     contexte.fillStyle = mob.type === 'melee' ? '#f06472' : '#ad8bfa';
     contexte.fillRect(mob.x - tailleMob / 2, mob.y - tailleMob / 2, tailleMob, tailleMob);
     contexte.fillStyle = '#fff1a1';

@@ -1,3 +1,5 @@
+import { dessinerSpriteEnnemi, type ImagesEnnemis } from './sprites-ennemis';
+
 export const tailleBoss = 64;
 
 export const typesBoss = {
@@ -37,6 +39,7 @@ export type Boss = {
   attaque: Salve | Charge | null;
   charge: Charge | null;
   derniereAttaqueBrute?: AttaqueBrute;
+  destination?: { x: number; y: number };
 };
 
 export function creerBoss(type: TypeBoss, x: number, y: number, temps: number): Boss {
@@ -61,6 +64,7 @@ export function blesserBoss(boss: Boss, degats: number, temps: number) {
     boss.charge = null;
     boss.tour = 0;
     boss.derniereAttaqueBrute = undefined;
+    boss.destination = undefined;
     boss.prochainTemps = temps + (estBrute ? 0.35 : 0.15);
     boss.vulnerableApres = temps + (estBrute ? 1 : 0.85);
   }
@@ -98,12 +102,35 @@ function preparerAttaqueBrute(boss: Boss, direction: number, distanceJoueur: num
   }
 }
 
+function deplacerGardien(boss: Boss, secondes: number, arene: { largeur: number; hauteur: number }) {
+  const marge = tailleBoss / 2 + 12;
+  boss.destination ??= {
+    x: marge + Math.random() * (arene.largeur - marge * 2),
+    y: marge + Math.random() * (arene.hauteur * 0.75 - marge),
+  };
+
+  const dx = boss.destination.x - boss.x;
+  const dy = boss.destination.y - boss.y;
+  const distance = Math.hypot(dx, dy);
+  const pas = (boss.phase === 2 ? 110 : 90) * secondes;
+
+  if (distance <= pas) {
+    boss.x = boss.destination.x;
+    boss.y = boss.destination.y;
+    boss.destination = undefined;
+    return;
+  }
+
+  boss.x += (dx / distance) * pas;
+  boss.y += (dy / distance) * pas;
+}
+
 export function avancerBoss(
   boss: Boss, temps: number, joueurX: number, joueurY: number, secondes: number,
   arene: { largeur: number; hauteur: number },
 ): Salve | undefined {
   const estBrute = boss.type === 'brute';
-  const cadence = estBrute ? 1.5 ** boss.phase : (boss.phase === 2 ? 1.5 : 1.25);
+  const cadence = estBrute ? 1.5 ** boss.phase : (boss.phase === 2 ? 1.5 * 0.85 : 1.25);
 
   if (boss.charge) {
     const charge = boss.charge;
@@ -122,7 +149,10 @@ export function avancerBoss(
     return;
   }
 
-  if (temps < boss.prochainTemps) return;
+  if (temps < boss.prochainTemps) {
+    if (!estBrute && !boss.attaque) deplacerGardien(boss, secondes, arene);
+    return;
+  }
 
   if (boss.attaque) {
     const attaque = boss.attaque;
@@ -158,7 +188,9 @@ export function avancerBoss(
   boss.prochainTemps = temps + 0.65 / cadence;
 }
 
-export function dessinerBoss(contexte: CanvasRenderingContext2D, boss: Boss, temps: number) {
+export function dessinerBoss(
+  contexte: CanvasRenderingContext2D, boss: Boss, temps: number, images: ImagesEnnemis,
+) {
   const attaque = boss.attaque;
   if (attaque) {
     const charge = attaque.type === 'charge';
@@ -175,6 +207,15 @@ export function dessinerBoss(contexte: CanvasRenderingContext2D, boss: Boss, tem
     }
     contexte.stroke();
     contexte.restore();
+  }
+
+  if (dessinerSpriteEnnemi(contexte, images, boss.type, boss.x, boss.y, tailleBoss)) {
+    if (temps < boss.vulnerableApres) {
+      contexte.strokeStyle = '#fff1a1';
+      contexte.lineWidth = 2;
+      contexte.strokeRect(boss.x - tailleBoss / 2, boss.y - tailleBoss / 2, tailleBoss, tailleBoss);
+    }
+    return;
   }
 
   contexte.fillStyle = temps < boss.vulnerableApres ? '#fff1a1' : typesBoss[boss.type].couleur;
