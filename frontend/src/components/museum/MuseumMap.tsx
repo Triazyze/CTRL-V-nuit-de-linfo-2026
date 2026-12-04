@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import type { PinguControls } from "../Layout";
+import { useCoffeeNavigate } from "../coffee/useCoffeeNavigate";
 import PinguGame from "../game-pinguin/PinguinGame";
 import MuseumMapArtwork from "./MuseumMapArtwork";
 
@@ -14,6 +15,8 @@ const galleries = [
 export default function MuseumMap() {
   const mapRef = useRef<HTMLElement>(null);
   const { isPinguPlaying, setPinguPlaying } = useOutletContext<PinguControls>();
+  // Entrer dans une galerie passe par une pause café (machine Litha), puis la galerie s'affiche.
+  const openGallery = useCoffeeNavigate();
 
   return (
     <section
@@ -34,6 +37,7 @@ export default function MuseumMap() {
           <div key={gallery.path} className={`relative min-h-0 ${index === 2 ? "lg:col-start-4" : ""}`}>
             <Link
               to={gallery.path}
+              onClick={(event) => openGallery(event, gallery.path)}
               data-pingu-interact=""
               data-pingu-surface="top"
               aria-label={`Entrer dans la galerie ${gallery.years}`}
