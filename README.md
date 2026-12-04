@@ -97,7 +97,7 @@ Les pages `/mentions-legales`, `/confidentialite` et `/a-propos` sont déjà en 
 Affichés sur la page `/a-propos` (`components/SiteInfo.tsx`), pas sur l'accueil.
 
 - **Dernière mise en ligne** : la date est injectée à chaque déploiement (variable `BUILD_DATE`, posée par la CI). En dev, c'est la date de lancement du serveur.
-- **Contributeurs** : chargés au runtime depuis l'API GitHub (nom, photo, lien). Le dépôt doit être **public**, sinon la liste reste vide. Une personne apparaît après son premier commit poussé.
+- **Contributeurs** : huit liens de profils GitHub définis dans `components/Contributors.tsx`, sans appel à l'API GitHub.
 
 ## Base de données
 

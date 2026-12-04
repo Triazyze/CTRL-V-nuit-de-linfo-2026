@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import type { PinguControls } from "../Layout";
 import { useCoffeeNavigate } from "../coffee/useCoffeeNavigate";
@@ -15,18 +15,38 @@ const galleries = [
   { number: "03", years: "2036 – 2041", path: "/2036-2041", color: "#ffb469", glow: "rgba(232,113,29,.65)", position: "66.667%" },
   { number: "04", years: "2041 – 2046", path: "/2041-2046", color: "#55eaff", glow: "rgba(0,229,255,.65)", position: "100%" },
 ] as const;
+const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
 
 export default function MuseumMap() {
   const mapRef = useRef<HTMLElement>(null);
+  const backgroundRef = useRef<HTMLDivElement>(null);
   const { isPinguPlaying, setPinguPlaying, pinguPositionRef, casseSiteActive, setCasseSiteActive, brokenBricks, setBrokenBricks } = useOutletContext<PinguControls>();
   const [gameRun, setGameRun] = useState(0);
   const [clears, setClears] = useState(0);
+  const [score, setScore] = useState(0);
+  const [hyperArmed, setHyperArmed] = useState(false);
+  const [hyperMode, setHyperMode] = useState(false);
   const resumePinguRef = useRef(false);
   // Entrer dans une galerie passe par une pause café (machine Litha), puis la galerie s'affiche.
   const openGallery = useCoffeeNavigate();
 
   const breakBrick = useCallback((id: string) => {
     setBrokenBricks((previous) => new Set(previous).add(id));
+    setScore((previous) => previous + 100);
+  }, []);
+  useEffect(() => {
+    let position = 0;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]')) return;
+      const key = event.key.toLowerCase();
+      position = key === KONAMI[position] ? position + 1 : key === KONAMI[0] ? 1 : 0;
+      if (position === KONAMI.length) {
+        setHyperArmed(true);
+        position = 0;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
   const quitCasseSite = useCallback(() => {
     setCasseSiteActive(false);
@@ -35,6 +55,7 @@ export default function MuseumMap() {
   }, [setPinguPlaying]);
   const restartCasseSite = useCallback((cleared: boolean) => {
     if (cleared) setClears((count) => count + 1);
+    else setScore(0);
     setBrokenBricks(new Set());
     setGameRun((run) => run + 1);
   }, []);
@@ -43,6 +64,9 @@ export default function MuseumMap() {
     resumePinguRef.current = isPinguPlaying;
     setPinguPlaying(false);
     setClears(0);
+    setScore(0);
+    setHyperMode(hyperArmed);
+    setHyperArmed(false);
     setBrokenBricks(new Set());
     setCasseSiteActive(true);
   }
@@ -53,7 +77,7 @@ export default function MuseumMap() {
       className="relative isolate min-h-175 flex-1 overflow-hidden bg-[#101f67] lg:min-h-147.5"
       aria-label="Plan du musée des inventions du futur"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[url('/museum-hall-2026.png')] bg-cover bg-center" />
+      <div ref={backgroundRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[url('/museum-hall-2026.png')] bg-cover bg-center" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,15,68,.08)_0%,transparent_46%,rgba(7,15,69,.25)_100%)]" />
       <MuseumMapArtwork brokenBricks={brokenBricks} />
 
@@ -119,8 +143,8 @@ export default function MuseumMap() {
       <div data-casse-brique="orb-base" data-casse-shape="rounded" aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-[79%] z-7 hidden h-[12%] w-[17%] -translate-x-1/2 rounded-[50%] border-2 border-nuit-yellow/80 bg-[#102c86]/75 shadow-[0_0_24px_#ffda47,inset_0_0_25px_#204bec] transition-all lg:block ${brokenBricks.has('orb-base') ? 'scale-50 opacity-0' : ''}`} />
       <div data-casse-brique="orb-stand" data-casse-shape="rounded" data-pingu-surface="top" aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-[74%] z-8 hidden h-[6%] w-[9%] -translate-x-1/2 rounded-t-full border-t-4 border-nuit-cream bg-[#214bc1] shadow-[0_0_25px_#49dfff] transition-all lg:block ${brokenBricks.has('orb-stand') ? 'scale-50 opacity-0' : ''}`} />
       <div className={`museum-orb group pointer-events-none absolute left-1/2 top-[13%] z-31 aspect-square h-[4%] -translate-x-1/2 lg:top-[63%] lg:z-9 lg:h-[12%] ${casseSiteActive ? 'invisible' : ''}`}>
-        <span aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-cyan-100 bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)] shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] transition-[transform,box-shadow,filter] duration-300 group-hover:scale-125 group-hover:brightness-150 group-hover:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] group-focus-within:scale-125 group-focus-within:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff]" />
-        <button type="button" data-casse-orb="" data-pingu-interact="" onClick={startCasseSite} aria-label="Lancer le casse-site avec la boule lumineuse" title="Cliquer sur la boule pour lancer le casse-site" style={{ clipPath: 'circle(50%)' }} className="pointer-events-auto absolute inset-0 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white" />
+        <span aria-hidden="true" className={`absolute inset-0 rounded-full border-2 border-cyan-100 shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] transition-[transform,box-shadow,filter] duration-300 group-hover:scale-125 group-hover:brightness-150 group-hover:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] group-focus-within:scale-125 group-focus-within:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] ${hyperArmed ? 'hyper-ball' : 'bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)]'}`} />
+        <button type="button" data-casse-orb="" data-pingu-interact="" onClick={startCasseSite} aria-label={hyperArmed ? 'Lancer le casse-site en hyper mode' : 'Lancer le casse-site avec la boule lumineuse'} title={hyperArmed ? 'Hyper mode prêt : cliquer sur la boule' : 'Cliquer sur la boule pour lancer le casse-site'} style={{ clipPath: 'circle(50%)' }} className="pointer-events-auto absolute inset-0 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white" />
       </div>
 
       <Link to="/jeux" inert={casseSiteActive} data-casse-brique="laser" data-casse-shape="rounded" data-pingu-interact="" data-pingu-surface="top" className={`absolute right-[4%] bottom-[5%] z-10 box-border flex h-14 min-w-40 items-center justify-center gap-3 rounded-xl border-2 border-nuit-yellow bg-[#0b236b]/95 px-5 font-display text-base font-black text-nuit-cream no-underline shadow-[0_0_20px_#ffda47,inset_0_0_14px_#3567d7] transition-all hover:brightness-125 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-[5%] lg:bottom-[11%] lg:h-[10%] lg:min-w-[17%] lg:text-[clamp(1rem,1.5vw,1.5rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}>
@@ -129,7 +153,7 @@ export default function MuseumMap() {
 
       <div data-pingu-floor="" data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[2%] z-8 h-1 border-t border-nuit-cream/70 bg-nuit-yellow/80 shadow-[0_0_14px_#ffda47]" />
       {isPinguPlaying && !casseSiteActive && <PinguGame mapRef={mapRef} positionRef={pinguPositionRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}
-      {casseSiteActive && <CasseSite key={gameRun} mapRef={mapRef} onBreak={breakBrick} onQuit={quitCasseSite} onRestart={restartCasseSite} ballSpeed={390 + clears * 45} />}
+      {casseSiteActive && <CasseSite key={gameRun} mapRef={mapRef} backgroundRef={backgroundRef} onBreak={breakBrick} onQuit={quitCasseSite} onRestart={restartCasseSite} ballSpeed={390 + clears * 45} score={score} hyperMode={hyperMode} />}
     </section>
   );
 }
