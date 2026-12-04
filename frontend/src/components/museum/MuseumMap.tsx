@@ -30,7 +30,7 @@ export default function MuseumMap() {
       <MuseumMapArtwork />
 
     {/* Première statue à gauche (déplaçable) */}
-      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-80px) translateY(-50px) scale(1.2)' }}>
+      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-195px) translateY(-50px) scale(1.2)' }}>
         <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" />
       </div>
 
