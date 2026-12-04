@@ -143,14 +143,36 @@
 
 .fiche__fermer {
   position: absolute;
-  top: 0.5rem;
+  z-index: 2;
+  top: 0.75rem;
   right: 0.75rem;
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: 2rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--musee-accent);
+  border-radius: 50%;
+  background: var(--musee-surface);
+  color: var(--musee-texte);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.35);
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fiche__fermer svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.fiche__fermer:hover {
+  box-shadow: 0 0 0 3px var(--musee-accent), 0 3px 12px rgb(0 0 0 / 0.35);
+}
+
+.fiche__fermer:focus-visible {
+  outline: 3px solid var(--musee-accent);
+  outline-offset: 3px;
 }
 
 .fiche__image {

@@ -27,11 +27,13 @@ export default function FicheInvention({ invention, onClose }: Props) {
       // clic sur le fond assombri (en dehors du contenu) = fermer
       onClick={(e) => e.target === ref.current && ref.current.close()}
     >
-      <div className="fiche__contenu">
-        <button className="fiche__fermer" onClick={() => ref.current?.close()} aria-label="Fermer">
-          ×
-        </button>
+      <button type="button" className="fiche__fermer" onClick={() => ref.current?.close()} aria-label="Fermer la fiche">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          <path d="M5 5 19 19M19 5 5 19" />
+        </svg>
+      </button>
 
+      <div className="fiche__contenu">
         {invention.image && <img className="fiche__image" src={invention.image} alt="" />}
 
         <h2 id="fiche-titre">{invention.nom}</h2>
