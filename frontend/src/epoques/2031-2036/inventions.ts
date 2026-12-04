@@ -7,6 +7,8 @@ export const inventions2031: Invention[] = [
     id: 'NCL',
     nom: 'La Miam Box',
     annee: 2032,
+    inventeur: 'PHILTRONG Léo',
+    image: 'miam-box.jpeg',
     resume:
       'Plus la viande devenait rare, plus la stocker est devenu primordial : la lyophilisation était la solution.',
     description:
@@ -29,6 +31,7 @@ export const inventions2031: Invention[] = [
     nom: 'Aspirateur rural autonome',
     annee: 2034,
     inventeur: 'FEUK Cliff',
+    image: '/aspi-rural.png',
     resume: 'Plus besoin d’humains pour nettoyer les rues.',
     description:
       'Un aspirateur autonome dirigé par une IA, qui aspire tout sur son passage mais évite les bâtiments.\n\nIl circule la nuit.',

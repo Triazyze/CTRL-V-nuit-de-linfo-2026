@@ -8,6 +8,7 @@ export const inventions2026: Invention[] = [
     nom: 'Insectomiam',
     annee: 2027,
     inventeur: 'ENTO Miller',
+    image: 'insecte.jpg',
     resume: 'Le futur de la viande.',
     description:
       'Quand élever des animaux a pris trop de place, les insectes sont devenus beaucoup moins terrifiants.\n\nUn peu gluants, mais appétissants.',
@@ -25,6 +26,17 @@ export const inventions2026: Invention[] = [
     anecdote: 'Inutile.',
   },
   {
+    id: 'AM',
+    nom: 'Aspimural',
+    annee: 2030,
+    inventeur: 'LAW Rumin',
+    image: '/aspi-mural.png',
+    resume: 'Aspimural, Aspimural, il peut monter aux plafonds ? Bien sûr que non, c’est un aspi.',
+    description:
+      'Sa forme triangulaire lui permet d’utiliser sa succion pour s’accrocher lorsqu’il détecte un mur.\n\nIl y a de fortes chances qu’il chute lorsqu’il touche le plafond : attention à la tête !',
+    anecdote: 'Pourquoi y a-t-il des traces sur mon mur ?',
+  },
+    {
     id: 'I-Toilette',
     nom: 'I-Toilette',
     annee: 2029,
@@ -34,15 +46,5 @@ export const inventions2026: Invention[] = [
     description:
       'Dotée d’une super-intelligence juste pour te scanner le boule, wow.\n\nElle te dit quel aliment tu as mangé et regarde ta défécation pour te dire quels aliments tu devrais éviter.',
     anecdote: 'Elle est dotée d’une intelligence juste pour que sa vie soit remplie de merde.',
-  },
-  {
-    id: 'AM',
-    nom: 'Aspimural',
-    annee: 2030,
-    inventeur: 'LAW Rumin',
-    resume: 'Aspimural, Aspimural, il peut monter aux plafonds ? Bien sûr que non, c’est un aspi.',
-    description:
-      'Sa forme triangulaire lui permet d’utiliser sa succion pour s’accrocher lorsqu’il détecte un mur.\n\nIl y a de fortes chances qu’il chute lorsqu’il touche le plafond : attention à la tête !',
-    anecdote: 'Pourquoi y a-t-il des traces sur mon mur ?',
-  },
+  }
 ];
