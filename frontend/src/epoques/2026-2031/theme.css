@@ -1,0 +1,745 @@
+/* =====================================================================
+ * Thème 2026-2031 : l'ère des IA (tout est « intelligent », tout vous observe).
+ * Tout est préfixé par .epoque-2026 (ou .d2026 / .carte-ia) pour ne pas
+ * déborder sur les autres salles.
+ * ===================================================================== */
+
+/* angle animable de la bordure dégradée des cartes */
+@property --ia-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.epoque-2026 {
+  --musee-fond: #f1f2fa;
+  --musee-texte: #1d1b3a;
+  --musee-accent: #6a4dff;
+  --musee-surface: #fbfbff;
+  --musee-police: 'Inter', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --violet: #7c5cff;
+  --bleu: #3fa9ff;
+  --rose: #ff6ad5;
+  --gris-ia: #8a86b8;
+}
+
+/* ---------- En-tête et navigation ---------- */
+
+.epoque-2026 .salle__entete h1 {
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, var(--violet), var(--bleu), var(--rose), var(--violet)) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: d2026-defile 8s linear infinite;
+}
+
+.epoque-2026 .salle__entete p {
+  margin: 0.4rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--gris-ia);
+}
+
+.epoque-2026 .salle__nav a {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #ddd6ff;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--musee-accent);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 16px -10px rgb(60 50 140 / 0.5);
+}
+
+.epoque-2026 .salle__nav a:hover,
+.epoque-2026 .salle__nav a:focus-visible {
+  background: linear-gradient(90deg, var(--violet), var(--rose));
+  border-color: transparent;
+  color: #fff;
+}
+
+.epoque-2026 .salle__mur {
+  column-gap: clamp(1.5rem, 3.5vw, 4rem);
+}
+
+/* ---------- Pop-up ---------- */
+
+.epoque-2026 .fiche {
+  border: 2px solid #e2dcff;
+  border-radius: 22px;
+  box-shadow: 0 30px 80px -20px rgb(60 50 140 / 0.45);
+}
+
+.epoque-2026 .fiche::backdrop {
+  background: rgb(30 20 80 / 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.epoque-2026 .fiche__image {
+  border-radius: 14px;
+}
+
+.epoque-2026 .fiche__anecdote {
+  border-left-color: var(--violet);
+  border-radius: 10px;
+  background: #f4f1ff;
+}
+
+/* ---------- Le décor ---------- */
+
+.d2026 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#f7f8fd, #e9ebf7);
+}
+
+/* grandes taches de couleur floues qui dérivent sur le mur */
+.d2026__nuage {
+  position: absolute;
+  width: 42vw;
+  height: 42vw;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.32;
+  animation: d2026-derive 20s ease-in-out infinite alternate;
+}
+
+.d2026__nuage--1 {
+  top: -18vw;
+  left: -8vw;
+  background: var(--violet);
+}
+
+.d2026__nuage--2 {
+  top: -10vw;
+  right: -12vw;
+  background: var(--rose);
+  animation-delay: -7s;
+}
+
+.d2026__nuage--3 {
+  bottom: -26vw;
+  left: 30vw;
+  background: var(--bleu);
+  animation-delay: -13s;
+}
+
+/* la baie vitrée, propre et arrondie */
+.d2026__fenetre {
+  position: absolute;
+  top: 9%;
+  left: 3%;
+  right: 3%;
+  bottom: 21%;
+  overflow: hidden;
+  border: 10px solid #fff;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px #dfe2f0,
+    0 24px 50px -20px rgb(60 50 140 / 0.4);
+}
+
+.d2026__paysage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.d2026__vitre {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(33.333% - 3px),
+      #fff calc(33.333% - 3px) calc(33.333% + 3px),
+      transparent calc(33.333% + 3px) calc(66.666% - 3px),
+      #fff calc(66.666% - 3px) calc(66.666% + 3px),
+      transparent calc(66.666% + 3px)
+    ),
+    linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.3) 28%, transparent 36%);
+}
+
+.d2026__holo {
+  animation: d2026-flotte 5s ease-in-out infinite alternate;
+}
+
+.d2026__cligne {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: d2026-cligne 4s infinite;
+}
+
+.d2026__point {
+  animation: d2026-point 1.2s ease-in-out infinite;
+}
+
+.d2026__orbe--0 {
+  animation: d2026-orbe-0 16s ease-in-out infinite;
+}
+
+.d2026__orbe--1 {
+  animation: d2026-orbe-1 21s ease-in-out infinite;
+}
+
+.d2026__orbe--2 {
+  animation: d2026-orbe-2 18s ease-in-out infinite;
+}
+
+.d2026__chien {
+  animation: d2026-promenade 26s linear infinite;
+}
+
+.d2026__patte {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: d2026-marche 0.45s ease-in-out infinite alternate;
+}
+
+.d2026__patte--b {
+  animation-direction: alternate-reverse;
+}
+
+.d2026__rec {
+  animation: d2026-clignote 1.4s steps(2, jump-none) infinite;
+}
+
+/* sol blanc brillant et bandeau LED irisé au pied de la baie */
+.d2026__sol {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 21%;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 0%, rgb(124 92 255 / 0.12), rgb(124 92 255 / 0) 70%),
+    linear-gradient(#e7e9f5, #d7daeb);
+}
+
+.d2026__led {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: calc(21% - 14px);
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--violet), var(--bleu), var(--rose), var(--violet)) 0 0 / 200% 100%;
+  box-shadow: 0 0 16px rgb(124 92 255 / 0.6);
+  animation: d2026-defile 6s linear infinite;
+}
+
+/* l'œil qui suit la souris, en haut à gauche */
+.d2026__oeil {
+  position: absolute;
+  top: 10px;
+  left: 3%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #e6e8f5);
+  box-shadow:
+    0 6px 18px rgb(60 50 140 / 0.3),
+    inset 0 0 0 2px #fff;
+}
+
+.d2026__iris {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #15103a 0 28%, var(--musee-accent) 31%, var(--bleu) 62%, var(--violet) 68%);
+  box-shadow: 0 0 12px rgb(124 92 255 / 0.7);
+  transform: translate(var(--regard-x, 0), var(--regard-y, 0));
+  transition: transform 0.12s ease-out;
+}
+
+.d2026__reflet {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+}
+
+.d2026__paupiere {
+  position: absolute;
+  inset: 0;
+  background: #dcdff0;
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: d2026-paupiere 6s infinite;
+}
+
+.d2026__surveillance {
+  position: absolute;
+  top: 30px;
+  left: calc(3% + 70px);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gris-ia);
+}
+
+.d2026__surveillance::before {
+  content: '●';
+  margin-right: 0.4em;
+  color: #ff3b5c;
+  animation: d2026-clignote 1.4s steps(2, jump-none) infinite;
+}
+
+/* bulle de l'assistant, en haut à droite */
+.d2026__assistant {
+  position: absolute;
+  top: 10px;
+  right: 3%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: min(300px, 26vw);
+  min-height: 2.8em;
+  box-sizing: border-box;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #e2dcff;
+  border-radius: 16px 16px 4px 16px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 10px 30px -12px rgb(60 50 140 / 0.45);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--musee-texte);
+}
+
+.d2026__avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--violet), var(--bleu), var(--rose), var(--violet));
+  box-shadow: 0 0 12px rgb(124 92 255 / 0.6);
+  animation: d2026-tourne 4s linear infinite;
+}
+
+.d2026__message::after {
+  content: '▍';
+  color: var(--musee-accent);
+  animation: d2026-clignote 1s steps(2, jump-none) infinite;
+}
+
+@media (max-width: 900px) {
+  .d2026__assistant,
+  .d2026__surveillance {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .d2026__oeil {
+    display: none;
+  }
+}
+
+/* ---------- Les cartes IA ---------- */
+
+.carte-ia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(#fbfbff, #fbfbff) padding-box,
+    conic-gradient(from var(--ia-angle), var(--violet), var(--bleu), var(--rose), var(--violet)) border-box;
+  box-shadow: 0 18px 40px -16px rgb(80 60 200 / 0.35);
+  color: var(--musee-texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  animation:
+    carte-ia-bordure 6s linear infinite,
+    carte-ia-apparition 0.7s ease-out backwards;
+  animation-delay: 0s, var(--delai, 0s);
+}
+
+.carte-ia:hover,
+.carte-ia:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -14px rgb(124 92 255 / 0.55);
+  outline: none;
+}
+
+.carte-ia__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--gris-ia);
+}
+
+.carte-ia__puce {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--violet), var(--rose));
+  color: #fff;
+  font-family: var(--musee-police);
+  font-weight: 700;
+}
+
+.carte-ia__image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eef0fa;
+}
+
+.carte-ia__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* pas encore de photo : squelette de chargement */
+.carte-ia__vide {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(100deg, #eceefa 30%, #f9f9ff 50%, #eceefa 70%) 0 0 / 200% 100%;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--gris-ia);
+  animation: d2026-squelette 1.6s linear infinite;
+}
+
+/* boîte de détection d'objet */
+.carte-ia__detection {
+  position: absolute;
+  border: 2px solid var(--bleu);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6);
+  opacity: 0.85;
+  pointer-events: none;
+  transition:
+    border-color 0.3s,
+    opacity 0.3s;
+}
+
+.carte-ia__etiquette {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 1px 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--bleu);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  white-space: nowrap;
+  transition: background 0.3s;
+}
+
+.carte-ia:hover .carte-ia__detection,
+.carte-ia:focus-visible .carte-ia__detection {
+  border-color: var(--violet);
+  opacity: 1;
+  animation: d2026-pulse 1s ease-in-out infinite;
+}
+
+.carte-ia:hover .carte-ia__etiquette,
+.carte-ia:focus-visible .carte-ia__etiquette {
+  background: var(--violet);
+}
+
+/* balayage d'analyse au survol */
+.carte-ia__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  background: linear-gradient(rgb(124 92 255 / 0), rgb(124 92 255 / 0.35), rgb(124 92 255 / 0));
+  pointer-events: none;
+}
+
+.carte-ia:hover .carte-ia__scan,
+.carte-ia:focus-visible .carte-ia__scan {
+  animation: d2026-scan 1.3s ease-in-out infinite;
+}
+
+.carte-ia__titre {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.carte-ia__inventeur {
+  font-size: 0.78rem;
+  color: var(--gris-ia);
+}
+
+.carte-ia__resume {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #4a4870;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.carte-ia__action {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #f1edff;
+  color: var(--musee-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.carte-ia:hover .carte-ia__action,
+.carte-ia:focus-visible .carte-ia__action {
+  background: linear-gradient(90deg, var(--violet), var(--rose));
+  color: #fff;
+}
+
+/* ---------- Plein écran sans scroll (écrans d'ordinateur, cartes sur une ligne) ----------
+ * Même principe que les autres salles : la salle prend la hauteur entre le header (80px)
+ * et le footer (61px) du Layout. Si le Layout change, ajuster --hauteur-layout.
+ */
+@media (min-width: 1100px) and (min-height: 480px) {
+  .epoque-2026.salle {
+    --hauteur-layout: 141px;
+    --descente: clamp(1rem, 6svh, 4rem);
+    flex: none;
+    height: calc(100svh - var(--hauteur-layout));
+    overflow: hidden;
+    padding: 0.75rem 1.5rem;
+    gap: 0.5rem;
+  }
+
+  .epoque-2026 .salle__entete h1 {
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+  }
+
+  .epoque-2026 .salle__entete p {
+    margin-top: 0.25rem;
+  }
+
+  .epoque-2026 .salle__mur {
+    min-height: 0;
+    align-content: center;
+    padding-top: var(--descente);
+  }
+
+  .epoque-2026 .carte-ia__image {
+    max-height: calc(100svh - var(--hauteur-layout) - 350px - var(--descente));
+    min-height: 80px;
+  }
+}
+
+/* Écran peu haut : on retire le résumé (il reste dans la pop-up) */
+@media (min-width: 1100px) and (max-height: 760px) {
+  .epoque-2026 .carte-ia__resume {
+    display: none;
+  }
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes carte-ia-bordure {
+  to {
+    --ia-angle: 360deg;
+  }
+}
+
+@keyframes carte-ia-apparition {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes d2026-defile {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes d2026-derive {
+  to {
+    transform: translate(6vw, 4vw) scale(1.15);
+  }
+}
+
+@keyframes d2026-flotte {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes d2026-cligne {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes d2026-paupiere {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(0);
+  }
+  96.5% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes d2026-point {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes d2026-orbe-0 {
+  0%,
+  100% {
+    transform: translate(420px, 180px);
+  }
+  33% {
+    transform: translate(720px, 120px);
+  }
+  66% {
+    transform: translate(580px, 260px);
+  }
+}
+
+@keyframes d2026-orbe-1 {
+  0%,
+  100% {
+    transform: translate(1300px, 250px);
+  }
+  50% {
+    transform: translate(960px, 200px);
+  }
+}
+
+@keyframes d2026-orbe-2 {
+  0%,
+  100% {
+    transform: translate(150px, 300px);
+  }
+  40% {
+    transform: translate(330px, 220px);
+  }
+  75% {
+    transform: translate(240px, 340px);
+  }
+}
+
+@keyframes d2026-promenade {
+  from {
+    transform: translate(-60px, 612px);
+  }
+  to {
+    transform: translate(1660px, 612px);
+  }
+}
+
+@keyframes d2026-marche {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes d2026-clignote {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes d2026-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes d2026-squelette {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes d2026-pulse {
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.6),
+      0 0 14px rgb(124 92 255 / 0.6);
+  }
+}
+
+@keyframes d2026-scan {
+  from {
+    top: -30%;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epoque-2026 *,
+  .epoque-2026 .salle__entete h1 {
+    animation: none !important;
+    transition: none !important;
+  }
+}
