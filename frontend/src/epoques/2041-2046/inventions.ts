@@ -29,6 +29,7 @@ export const inventions2041: Invention[] = [
     nom: 'Couteau de cuisine',
     annee: 2045,
     inventeur: 'LUCAS George',
+    image: '/couteau-cuisinier.jpeg', // fichier dans frontend/public/
     resume: 'Une lame de cuisine pour les maîtres du Jeudi.',
     description:
       'Un couteau laser qui cuit la nourriture en même temps qu’on la coupe.\n\nPermet de changer de mode de cuisson pour frire ou cuire.',
@@ -39,6 +40,7 @@ export const inventions2041: Invention[] = [
     nom: '3 coquillages',
     annee: 2046,
     inventeur: 'BRAMBILLA Marco',
+    image: '/3-coquillage.png', // fichier dans frontend/public/
     resume: 'Je ne sais pas si vous êtes au courant, mais il n’y a plus de papier toilette.',
     description:
       'AHAHAHA, il ne sait pas se servir des 3 coquillages !\n\nMerci beaucoup, casse-couille, putain de saloperie de machine à la noix !',
