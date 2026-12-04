@@ -4,25 +4,14 @@ import type { Invention } from '../../musee/types';
 /** Les 4 inventions de la salle 2041-2046. */
 export const inventions2041: Invention[] = [
   {
-    id: 'BS',
-    nom: 'Balayeuse spatiale',
-    annee: 2042,
-    inventeur: 'SANA Xecasp',
-    image: '/trouNoir.png', // fichier dans frontend/public/
-    resume: 'Récupère les bocaux pollués situés dans l’espace pour les broyer dans ses aspirateurs spatiaux.',
-    description:
-      'Un trou noir artificiel est contenu dans ses robots pour détruire tout ce qui est aspiré.\n\nUne IA détecte toute collision potentielle.',
-    anecdote: 'Si jamais un de ces robots se brise, c’est la fin.',
-  },
-  {
-    id: 'NPG',
-    nom: 'Poudrantan',
+    id: "NPG",
+    nom: "Poudrantan",
     annee: 2044,
-    inventeur: 'DALLAS Korben',
-    resume: 'Un plat déjà préparé : il suffit de le mettre dans le micro-ondes à eau.',
-    description:
-      'Simple, rapide, efficace.\n\nJuste des ingrédients nocifs pour la santé qui produisent un super plat.',
-    anecdote: '4 éléments : le vent, le feu, l’air, la terre… et le 5e, c’est l’amour.',
+    inventeur: "DALLAS Korben",
+    image: 'poudrantan.jpeg',
+    resume: "Un plat déjà préparé, il faut juste le mettre dans le micro-ondes à eau.",
+    description: "Simple, rapide, efficace.\n\nJuste des ingrédients nocifs pour la santé qui produisent un super plat.",
+    anecdote: "4 éléments : le vent, le feu, l’air, la terre. Et le 5ème, c’est l’amour."
   },
   {
     id: 'CC',
@@ -34,6 +23,17 @@ export const inventions2041: Invention[] = [
     description:
       'Un couteau laser qui cuit la nourriture en même temps qu’on la coupe.\n\nPermet de changer de mode de cuisson pour frire ou cuire.',
     anecdote: 'Que la faim soit avec toi.',
+  },
+  {
+    id: 'BS',
+    nom: 'Balayeuse spatiale',
+    annee: 2042,
+    inventeur: 'SANA Xecasp',
+    image: '/trouNoir.png', // fichier dans frontend/public/
+    resume: 'Récupère les bocaux pollués situés dans l’espace pour les broyer dans ses aspirateurs spatiaux.',
+    description:
+      'Un trou noir artificiel est contenu dans ses robots pour détruire tout ce qui est aspiré.\n\nUne IA détecte toute collision potentielle.',
+    anecdote: 'Si jamais un de ces robots se brise, c’est la fin.',
   },
   {
     id: '3 coquillage',

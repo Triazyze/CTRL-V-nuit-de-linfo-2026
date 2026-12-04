@@ -1,9 +1,12 @@
 import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
 import {
-  avancerCombat, creerCombat, dessinerCombat, nomArme, preparerSalleCombat, tirerJoueur, vieMax, type Arme,
+  avancerCombat, armesAuSol, creerCombat, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
+  nomArme, preparerSalleCombat, ramassageProche, salleTerminee, spritesArmes, tirerJoueur, vieMax,
+  type Arme, type ImagesArmes,
 } from './combat';
-import { vieBossMax, type Boss } from './boss';
+import { chargerSpritesEnnemis } from './sprites-ennemis';
+import { typesBoss, type Boss, type TypeBoss } from './boss';
 
 const largeur = 640;
 const hauteur = 360;
@@ -55,11 +58,14 @@ function tirerIndice(nombre: number) {
   return Math.floor(Math.random() * nombre);
 }
 
-function tirerSalleBoss(tranche: number) {
-  return tranche * 10 + 8 + tirerIndice(3);
-}
+function planifierBoss(tranche: number): { salle: number; type: TypeBoss } {
+  const derniereSalle = (tranche + 1) * 10;
+  const salle = derniereSalle - tirerIndice(tranche === 0 ? 3 : 4);
 
-const attaquesBoss = ['Éventail ciblé', 'Salves circulaires', 'Salves alternées'];
+  if (tranche === 0) return { salle, type: 'gardien' };
+  if (tranche === 1) return { salle, type: 'brute' };
+  return { salle, type: tirerIndice(2) === 0 ? 'gardien' : 'brute' };
+}
 
 function genererPortes(): Porte[] {
   const mursDisponibles = [...murs];
@@ -99,13 +105,49 @@ function franchitPorte(porte: Porte, x: number, y: number) {
   }
 }
 
+function dessinerPorte(contexte: CanvasRenderingContext2D, porte: Porte, progression: number) {
+  const longueur = Math.max(porte.largeur, porte.hauteur);
+  const demiLongueur = longueur / 2;
+  const panneau = (demiLongueur - 7) * (1 - progression);
+
+  contexte.save();
+  contexte.translate(porte.x + porte.largeur / 2, porte.y + porte.hauteur / 2);
+  if (porte.largeur < porte.hauteur) contexte.rotate(Math.PI / 2);
+
+  contexte.fillStyle = '#091621';
+  contexte.fillRect(-demiLongueur, -12, longueur, 24);
+
+  if (panneau > 1) {
+    contexte.fillStyle = '#64788b';
+    contexte.fillRect(-demiLongueur + 7, -9, panneau, 18);
+    contexte.fillRect(demiLongueur - 7 - panneau, -9, panneau, 18);
+
+    if (panneau > 10) {
+      contexte.fillStyle = '#dceafa';
+      contexte.fillRect(-demiLongueur + 3 + panneau, -3, 3, 6);
+      contexte.fillRect(demiLongueur - 6 - panneau, -3, 3, 6);
+    }
+  }
+
+  contexte.fillStyle = porte.couleur;
+  contexte.fillRect(-demiLongueur, -12, 7, 24);
+  contexte.fillRect(demiLongueur - 7, -12, 7, 24);
+  contexte.fillStyle = progression === 1 ? '#70f1ce' : '#ff956f';
+  contexte.fillRect(-demiLongueur + 7, 9, longueur - 14, 3);
+  contexte.restore();
+}
+
 export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const vignetteRef = useRef<HTMLCanvasElement>(null);
   const [partie, setPartie] = useState(0);
   const [vie, setVie] = useState(vieMax);
+  const [portesOuvertes, setPortesOuvertes] = useState(false);
   const [arme, setArme] = useState<Arme>('standard');
-  const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'vie' | 'phase'> | null>(null);
-  const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number } | null>(null);
+  const [armeProche, setArmeProche] = useState<Arme | null>(null);
+  const [secondesVague, setSecondesVague] = useState(0);
+  const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'type' | 'vie' | 'phase'> | null>(null);
+  const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number; numero: number } | null>(null);
   const [subitDegats, setSubitDegats] = useState(false);
 
   useEffect(() => {
@@ -114,6 +156,30 @@ export default function MiniJeu() {
     if (!canvas || !contexte) return;
 
     const combat = creerCombat(largeur, hauteur);
+    const spritesEnnemis = chargerSpritesEnnemis();
+    const spriteJoueur = new Image();
+    spriteJoueur.src = '/joueur-memoire-rouge.png';
+    const images: ImagesArmes = {};
+    const vignette = vignetteRef.current?.getContext('2d');
+
+    const actualiserVignette = () => {
+      if (!vignette) return;
+
+      const { width, height } = vignette.canvas;
+      vignette.clearRect(0, 0, width, height);
+      vignette.imageSmoothingQuality = 'high';
+      const arme = combat.arme;
+      if (arme !== 'standard') {
+        dessinerSpriteArme(vignette, arme, images[arme], width / 2, height / 2, width - 8, height - 6);
+      }
+    };
+
+    for (const arme of armesAuSol) {
+      const image = new Image();
+      image.addEventListener('load', actualiserVignette);
+      images[arme] = image;
+      image.src = spritesArmes[arme].url;
+    }
 
     const touches = new Set<string>();
     let x = centreX;
@@ -124,17 +190,23 @@ export default function MiniJeu() {
     let image = 0;
     let salle = 1;
     let trancheBoss = 0;
-    let salleBoss = tirerSalleBoss(trancheBoss);
+    let prochainBoss = planifierBoss(trancheBoss);
     let portes = genererPortes();
+    let ouverturePortes = 0;
     let effetActif: Effet | undefined;
+    let numeroEffet = 0;
     let finEffet = 0;
     let minuterie: number | undefined;
     let finSignalDegats: number | undefined;
     let visee: { id: number; x: number; y: number } | undefined;
+    let dernierTempsVague = 0;
+    let derniereArmeProche: Arme | null = null;
 
     function activerEffet(effet: Effet) {
       window.clearInterval(minuterie);
       effetActif = effet;
+      numeroEffet += 1;
+      const numero = numeroEffet;
       finEffet = Date.now() + dureeEffet;
 
       function afficherTempsRestant() {
@@ -147,7 +219,9 @@ export default function MiniJeu() {
         }
 
         setEffetAffiche((affichage) =>
-          affichage?.effet === effet && affichage.secondes === secondes ? affichage : { effet, secondes },
+          affichage?.numero === numero && affichage.secondes === secondes
+            ? affichage
+            : { effet, secondes, numero },
         );
       }
 
@@ -165,7 +239,7 @@ export default function MiniJeu() {
 
     function afficherBoss() {
       const boss = combat.boss;
-      setBossAffiche(boss ? { vie: boss.vie, phase: boss.phase } : null);
+      setBossAffiche(boss ? { type: boss.type, vie: boss.vie, phase: boss.phase } : null);
     }
 
     const dessiner = () => {
@@ -177,25 +251,74 @@ export default function MiniJeu() {
       }
 
       for (const porte of portes) {
-        contexte.fillStyle = combat.boss ? '#6d7787' : porte.couleur;
-        contexte.fillRect(porte.x, porte.y, porte.largeur, porte.hauteur);
+        dessinerPorte(contexte, porte, ouverturePortes);
       }
 
       contexte.fillStyle = '#edf7fc';
       contexte.font = '16px sans-serif';
       contexte.fillText(`Salle ${salle}`, 16, 28);
 
-      dessinerCombat(contexte, combat);
-      contexte.fillStyle = combat.temps < combat.invulnerableJusqua ? '#ffb8a8' : '#70f1ce';
-      contexte.fillRect(x, y, tailleJoueur, tailleJoueur);
+      dessinerCombat(contexte, combat, images, spritesEnnemis);
+      const joueurX = x + tailleJoueur / 2;
+      const joueurY = y + tailleJoueur / 2;
+      contexte.beginPath();
+      contexte.ellipse(joueurX, joueurY + 9, 12, 5, 0, 0, Math.PI * 2);
+      contexte.strokeStyle = combat.temps < combat.invulnerableJusqua ? '#ffb8a8' : '#6edac6';
+      contexte.lineWidth = 1.5;
+      contexte.stroke();
+
+      if (spriteJoueur.complete && spriteJoueur.naturalWidth) {
+        const hautSprite = Math.max(0, Math.min(hauteur - 36, joueurY - 18));
+        contexte.drawImage(spriteJoueur, 308, 49, 638, 1178, joueurX - 10, hautSprite, 20, 36);
+      }
     };
 
-    dessiner();
+    const redimensionnerCanvas = () => {
+      const cadre = canvas.getBoundingClientRect();
+      if (!cadre.width || !cadre.height) return;
+
+      const densite = window.devicePixelRatio || 1;
+      const largeurPixels = Math.max(1, Math.round(cadre.width * densite));
+      const hauteurPixels = Math.max(1, Math.round(cadre.height * densite));
+
+      if (canvas.width !== largeurPixels) canvas.width = largeurPixels;
+      if (canvas.height !== hauteurPixels) canvas.height = hauteurPixels;
+
+      // Les objets gardent leurs coordonnées de jeu sur 640 × 360.
+      contexte.setTransform(largeurPixels / largeur, 0, 0, hauteurPixels / hauteur, 0, 0);
+      contexte.imageSmoothingQuality = 'high';
+      dessiner();
+    };
+
+    redimensionnerCanvas();
+
+    const observateur = new ResizeObserver(redimensionnerCanvas);
+    observateur.observe(canvas);
+
+    function afficherArmeProche() {
+      const ramassage = ramassageProche(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur);
+      const arme = ramassage && ramassage.arme !== combat.arme ? ramassage.arme : null;
+      if (arme !== derniereArmeProche) {
+        derniereArmeProche = arme;
+        setArmeProche(arme);
+      }
+    }
 
     function appuyer(event: KeyboardEvent) {
       const touche = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (!combat.vie || !commandes.has(touche)) return;
+      if (!combat.vie) return;
 
+      if (touche === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (!event.repeat && echangerArme(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur)) {
+          setArme(combat.arme);
+          actualiserVignette();
+          afficherArmeProche();
+        }
+        return;
+      }
+
+      if (!commandes.has(touche)) return;
       event.preventDefault();
       touches.add(touche);
     }
@@ -212,12 +335,28 @@ export default function MiniJeu() {
       vitesseY = 0;
     }
 
+    function positionPointeur(event: MouseEvent) {
+      const cadre = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
+      return {
+        x: ((event.clientX - cadre.left) / cadre.width) * largeur,
+        y: ((event.clientY - cadre.top) / cadre.height) * hauteur,
+      };
+    }
+
     function mettreAJourVisee(event: PointerEvent) {
       if (visee?.id !== event.pointerId) return;
 
-      const cadre = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
-      visee.x = ((event.clientX - cadre.left) / cadre.width) * largeur;
-      visee.y = ((event.clientY - cadre.top) / cadre.height) * hauteur;
+      const cible = positionPointeur(event);
+      visee.x = cible.x;
+      visee.y = cible.y;
+    }
+
+    function vagueEpee(event: MouseEvent) {
+      if (event.button !== 2 || combat.arme !== 'epee') return;
+
+      const cible = positionPointeur(event);
+      const degats = Date.now() < finEffet ? effetActif?.degats : undefined;
+      lancerVagueEpee(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, cible.x, cible.y, degats);
     }
 
     function tirer() {
@@ -271,19 +410,18 @@ export default function MiniJeu() {
       x += vitesseX * secondes;
       y += vitesseY * secondes;
 
-      if (!combat.boss && portes.some((porte) => franchitPorte(porte, x, y))) {
+      if (ouverturePortes === 1 && portes.some((porte) => franchitPorte(porte, x, y))) {
         salle += 1;
         portes = genererPortes();
-        const estSalleBoss = salle === salleBoss;
+        ouverturePortes = 0;
+        setPortesOuvertes(false);
+        const typeBoss = salle === prochainBoss.salle ? prochainBoss.type : undefined;
+        preparerSalleCombat(combat, typeBoss);
 
-        if (estSalleBoss) {
-          preparerSalleCombat(combat, true);
+        if (typeBoss) {
           trancheBoss += 1;
-          salleBoss = tirerSalleBoss(trancheBoss);
+          prochainBoss = planifierBoss(trancheBoss);
           afficherBoss();
-        } else {
-          const armeAuSol = salle === 2 || tirerIndice(2) === 0 ? 'laser' : 'pompe';
-          preparerSalleCombat(combat, false, armeAuSol);
         }
         x = centreX;
         y = centreY;
@@ -304,15 +442,27 @@ export default function MiniJeu() {
 
       tirer();
       const vieAvant = combat.vie;
-      const armeAvant = combat.arme;
+      const protectionAvant = combat.invulnerableJusqua;
       const vieBossAvant = combat.boss?.vie;
+      const phaseBossAvant = combat.boss?.phase;
       avancerCombat(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur, secondes);
 
-      if (combat.arme !== armeAvant) setArme(combat.arme);
-      if (combat.boss?.vie !== vieBossAvant) afficherBoss();
+      afficherArmeProche();
+      if (combat.boss?.vie !== vieBossAvant || combat.boss?.phase !== phaseBossAvant) afficherBoss();
 
-      if (combat.vie !== vieAvant) {
-        setVie(combat.vie);
+      const tempsVague = combat.arme === 'epee' ? Math.max(0, Math.ceil(combat.prochaineVague - combat.temps)) : 0;
+      if (tempsVague !== dernierTempsVague) {
+        dernierTempsVague = tempsVague;
+        setSecondesVague(tempsVague);
+      }
+
+      if (salleTerminee(combat) && ouverturePortes < 1) {
+        ouverturePortes = Math.min(1, ouverturePortes + secondes * 4);
+        if (ouverturePortes === 1) setPortesOuvertes(true);
+      }
+
+      if (combat.vie !== vieAvant) setVie(combat.vie);
+      if (combat.invulnerableJusqua !== protectionAvant) {
         setSubitDegats(true);
         window.clearTimeout(finSignalDegats);
         finSignalDegats = window.setTimeout(() => setSubitDegats(false), 230);
@@ -328,22 +478,28 @@ export default function MiniJeu() {
     }
 
     canvas.addEventListener('pointerdown', commencerTir);
+    canvas.addEventListener('mousedown', vagueEpee);
     canvas.addEventListener('pointermove', mettreAJourVisee);
     canvas.addEventListener('lostpointercapture', arreterTir);
     window.addEventListener('keydown', appuyer);
     window.addEventListener('keyup', relacher);
     window.addEventListener('blur', arreter);
+    window.addEventListener('resize', redimensionnerCanvas);
     image = window.requestAnimationFrame(avancer);
 
     return () => {
       window.cancelAnimationFrame(image);
       canvas.removeEventListener('pointerdown', commencerTir);
+      canvas.removeEventListener('mousedown', vagueEpee);
       canvas.removeEventListener('pointermove', mettreAJourVisee);
       canvas.removeEventListener('lostpointercapture', arreterTir);
       window.clearTimeout(finSignalDegats);
       window.removeEventListener('keydown', appuyer);
       window.removeEventListener('keyup', relacher);
       window.removeEventListener('blur', arreter);
+      window.removeEventListener('resize', redimensionnerCanvas);
+      observateur.disconnect();
+      for (const image of Object.values(images)) image.removeEventListener('load', actualiserVignette);
       window.clearInterval(minuterie);
     };
   }, [partie]);
@@ -351,54 +507,99 @@ export default function MiniJeu() {
   function rejouer() {
     setVie(vieMax);
     setSubitDegats(false);
+    setPortesOuvertes(false);
     setArme('standard');
+    setArmeProche(null);
+    setSecondesVague(0);
     setBossAffiche(null);
     setPartie((numero) => numero + 1);
   }
 
+  const profilBoss = bossAffiche ? typesBoss[bossAffiche.type] : undefined;
+
   return (
     <section className="mini-jeu" aria-labelledby="titre-jeu">
-      <header className="entete-jeu">
-        <h1 id="titre-jeu">Mémoire 2046</h1>
-        <div className="infos-jeu">
-          <span className="vie-jeu">Vie {vie}/{vieMax}</span>
-          <span className="arme-jeu" role="status">{nomArme(arme)}</span>
-          <div className="effet-jeu">
-            <span role="status">
-              {effetAffiche
-                ? `${effetAffiche.effet.bonus ? 'Bonus' : 'Malus'} · ${effetAffiche.effet.nom}`
-                : 'Aucun effet actif'}
-            </span>
-            {effetAffiche && <span role="timer"> · {effetAffiche.secondes} s</span>}
-          </div>
-        </div>
-      </header>
       <div className="arene-jeu">
         <div
           className="cadre-jeu"
           data-bonus={effetAffiche?.effet.bonus ?? false}
           data-degats={subitDegats}
         >
-          <canvas ref={canvasRef} width={largeur} height={hauteur} className="salle-jeu" aria-label="Arène de Mémoire 2046" />
-          {bossAffiche && vie > 0 && (
-            <div className="boss-jeu">
-              <div>
-                <strong>Gardien des archives</strong>
-                <span>Phase {bossAffiche.phase}/3 · {attaquesBoss[bossAffiche.phase - 1]}</span>
+          <header className="entete-jeu">
+            <h1 id="titre-jeu">Mémoire 2046</h1>
+            <div className="infos-jeu">
+              <span className="vie-jeu">Vie {vie}/{vieMax}</span>
+              <span className="arme-jeu" role="status">
+                <canvas ref={vignetteRef} width={128} height={70} hidden={arme === 'standard'} aria-hidden="true" />
+                {nomArme(arme)}
+              </span>
+              {arme === 'epee' && (
+                <span className="vague-jeu" role="timer">
+                  {secondesVague ? `Vague · ${secondesVague} s` : 'Vague prête · Clic droit'}
+                </span>
+              )}
+              <span className="portes-jeu" data-ouvertes={portesOuvertes} role="status">
+                {portesOuvertes ? 'Portes ouvertes' : 'Portes verrouillées'}
+              </span>
+              <div className="effet-jeu">
+                <span role="status">
+                  {effetAffiche
+                    ? `${effetAffiche.effet.bonus ? 'Bonus' : 'Malus'} · ${effetAffiche.effet.nom}`
+                    : 'Aucun effet actif'}
+                </span>
+                {effetAffiche && <span role="timer"> · {effetAffiche.secondes} s</span>}
               </div>
-              <progress max={vieBossMax} value={bossAffiche.vie} aria-label="Vie du boss" />
-              <span>Portes verrouillées</span>
             </div>
-          )}
-          {vie === 0 && (
-            <div className="fin-jeu">
-              <p>Partie terminée</p>
-              <button type="button" onClick={rejouer}>Rejouer</button>
-            </div>
-          )}
+          </header>
+          <div className="surface-jeu">
+            <canvas
+              ref={canvasRef}
+              width={largeur}
+              height={hauteur}
+              className="salle-jeu"
+              aria-label="Arène de Mémoire 2046"
+              onContextMenu={(event) => {
+                if (arme === 'epee') event.preventDefault();
+              }}
+            />
+            {armeProche && vie > 0 && (
+              <div className="echange-jeu">
+                <kbd>F</kbd> Échanger contre {nomArme(armeProche)}
+              </div>
+            )}
+            {effetAffiche && (
+              <div
+                key={effetAffiche.numero}
+                className="annonce-effet"
+                data-bonus={effetAffiche.effet.bonus}
+                aria-hidden="true"
+              >
+                <strong>{effetAffiche.effet.bonus ? 'Bonus' : 'Malus'}</strong>
+                <span>{effetAffiche.effet.nom}</span>
+              </div>
+            )}
+            {bossAffiche && profilBoss && vie > 0 && (
+              <div className="boss-jeu">
+                <div>
+                  <strong>{profilBoss.nom}</strong>
+                  <span>Phase {bossAffiche.phase}/{profilBoss.phases.length} · {profilBoss.phases[bossAffiche.phase - 1]}</span>
+                </div>
+                <progress max={profilBoss.vieMax} value={bossAffiche.vie} aria-label="Vie du boss" />
+              </div>
+            )}
+            {vie === 0 && (
+              <div className="fin-jeu">
+                <p>Partie terminée</p>
+                <button type="button" onClick={rejouer}>Rejouer</button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-      <p className="commandes-jeu">ZQSD ou flèches pour bouger · Maintiens le clic pour tirer · Passe sur une arme pour l’équiper</p>
+      <p className="commandes-jeu">
+        ZQSD ou flèches pour bouger · {arme === 'epee' ? 'Clic gauche pour frapper · Clic droit pour la vague' : 'Maintiens le clic pour tirer'}
+        {' · F près d’une arme pour l’échanger'}
+      </p>
     </section>
   );
 }

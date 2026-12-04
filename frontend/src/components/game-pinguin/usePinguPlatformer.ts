@@ -60,16 +60,24 @@ export default function usePinguPlatformer({
 
       surfaces = surfaceElements.flatMap((element): Surface[] => {
         const rect = element.getBoundingClientRect();
+        if (!rect.width || (!rect.height && !(element instanceof SVGLineElement))) return [];
         const edge = element.getAttribute('data-pingu-surface');
+        const lineMatrix = element instanceof SVGLineElement ? element.getScreenCTM() : null;
+        const lineStart = lineMatrix && element instanceof SVGLineElement
+          ? new DOMPoint(element.x1.baseVal.value, element.y1.baseVal.value).matrixTransform(lineMatrix)
+          : null;
+        const lineEnd = lineMatrix && element instanceof SVGLineElement
+          ? new DOMPoint(element.x2.baseVal.value, element.y2.baseVal.value).matrixTransform(lineMatrix)
+          : null;
         const horizontalBounds = {
-          left: rect.left - bounds.left,
-          right: rect.right - bounds.left,
+          left: (lineStart && lineEnd ? Math.min(lineStart.x, lineEnd.x) : rect.left) - bounds.left,
+          right: (lineStart && lineEnd ? Math.max(lineStart.x, lineEnd.x) : rect.right) - bounds.left,
           isFloor: element.hasAttribute('data-pingu-floor'),
         };
         return (edge === 'both' ? ['top', 'bottom'] : [edge]).map((side) => ({
           ...horizontalBounds,
           edge: side as Surface['edge'],
-          top: (side === 'bottom' ? rect.bottom : rect.top) - bounds.top,
+          top: (lineStart && lineEnd ? (lineStart.y + lineEnd.y) / 2 : side === 'bottom' ? rect.bottom : rect.top) - bounds.top,
         }));
       });
       floor = surfaces.find((surface) => surface.isFloor);
