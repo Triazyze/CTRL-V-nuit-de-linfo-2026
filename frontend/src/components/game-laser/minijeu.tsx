@@ -1,6 +1,5 @@
 import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   avancerCombat, creerCombat, dessinerCombat, nomArme, preparerSalleCombat, tirerJoueur, vieMax, type Arme,
 } from './combat';
@@ -358,10 +357,9 @@ export default function MiniJeu() {
   }
 
   return (
-    <main className="mini-jeu">
+    <section className="mini-jeu" aria-labelledby="titre-jeu">
       <header className="entete-jeu">
-        <Link to="/" className="retour-jeu">← Musée</Link>
-        <h1>Mémoire 2046</h1>
+        <h1 id="titre-jeu">Mémoire 2046</h1>
         <div className="infos-jeu">
           <span className="vie-jeu">Vie {vie}/{vieMax}</span>
           <span className="arme-jeu" role="status">{nomArme(arme)}</span>
@@ -401,6 +399,6 @@ export default function MiniJeu() {
         </div>
       </div>
       <p className="commandes-jeu">ZQSD ou flèches pour bouger · Maintiens le clic pour tirer · Passe sur une arme pour l’équiper</p>
-    </main>
+    </section>
   );
 }
