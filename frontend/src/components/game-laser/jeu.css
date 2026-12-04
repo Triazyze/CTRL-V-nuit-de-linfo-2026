@@ -303,6 +303,11 @@
   margin-top: 8px;
 }
 
+.menu-jeu__indice {
+  color: #b7c8e8;
+  font-style: italic;
+}
+
 .menu-jeu button {
   display: grid;
   gap: 3px;

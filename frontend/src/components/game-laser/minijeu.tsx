@@ -788,7 +788,9 @@ export default function MiniJeu() {
                   <div className="menu-jeu__options">
                     <button type="button" onClick={() => lancerPartie('infini')}>
                       <strong>Infini</strong>
-                      <span>Enchaîne les salles aussi longtemps que tu survis.</span>
+                      <span className="menu-jeu__indice">
+                        « Les archives s’ouvrent à ceux qui les traversent sans une égratignure. Vingt salles en gardent le secret. »
+                      </span>
                     </button>
                     <button type="button" onClick={() => lancerPartie('chrono')}>
                       <strong>Chrono · {sallesChronoMax} salles</strong>
