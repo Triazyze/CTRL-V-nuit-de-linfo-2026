@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { legalInfo } from '../legal-info';
+import { infoLinkClass } from './InfoPage';
 
 type Contributor = { login: string; html_url: string; avatar_url: string; type: string };
 
@@ -39,18 +40,19 @@ export default function Contributors() {
   if (contributors.length === 0) return null;
 
   return (
-    <section>
-      <h2>Contributeurs</h2>
-      <ul>
+    <section className="pt-4">
+      <h3 className="m-0 mb-4 font-display text-lg font-bold text-nuit-cream">Contributeurs</h3>
+      <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
         {contributors.map((contributor) => (
-          <li key={contributor.login}>
-            <a href={contributor.html_url} target="_blank" rel="noreferrer">
+          <li key={contributor.login} className="rounded-full border border-nuit-cyan/40 bg-nuit-blue/25 px-3 py-2">
+            <a className={`flex items-center gap-2 ${infoLinkClass}`} href={contributor.html_url} target="_blank" rel="noreferrer">
               <img
                 src={contributor.avatar_url}
                 alt={`Photo de profil de ${contributor.login}`}
                 width={40}
                 height={40}
-              />{' '}
+                className="h-10 w-10 rounded-full border border-nuit-cream/60"
+              />
               {contributor.login}
             </a>
           </li>

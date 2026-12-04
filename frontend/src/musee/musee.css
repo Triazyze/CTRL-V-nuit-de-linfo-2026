@@ -41,12 +41,26 @@
 }
 
 .salle__entete {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.55rem clamp(1.25rem, 3vw, 2.5rem);
+  border: 2px solid var(--musee-accent);
+  border-radius: 16px;
+  background: var(--musee-surface);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.3), 0 0 0 3px color-mix(in srgb, var(--musee-accent) 18%, transparent);
+  backdrop-filter: blur(12px);
   text-align: center;
 }
 
 .salle__entete h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 /* Le mur : 4 cadres sur une ligne, 2x2 sur tablette, 1 colonne sur mobile */
