@@ -7,6 +7,11 @@ import {
 } from './combat';
 import { chargerSpritesEnnemis } from './sprites-ennemis';
 import { typesBoss, type Boss, type TypeBoss } from './boss';
+import {
+  ajusterPointsChrono, enregistrerScoreChrono, formaterChrono, lireClassementChrono,
+  pointsParSalle, pointsPerdusParPV, sallesChronoMax,
+  type ModeJeu, type ScoreChrono,
+} from './chrono';
 
 const largeur = 640;
 const hauteur = 360;
@@ -92,11 +97,17 @@ function creerPorte(mur: Porte['mur'], couleur: string): Porte {
   return { mur, x, y: (hauteur - ouverture) / 2, largeur: epaisseur, hauteur: ouverture, couleur };
 }
 
-function genererPortes(entree?: Porte): Porte[] {
-  const mursDisponibles = murs.filter((mur) => mur !== entree?.mur);
-  const couleursDisponibles = couleursPortes.filter((couleur) => couleur !== entree?.couleur);
+function genererPortes(murEntree?: Porte['mur']): Porte[] {
+  const murFace = murEntree ? mursOpposes[murEntree] : undefined;
+  const mursDisponibles = murs.filter((mur) => mur !== murEntree && mur !== murFace);
+  const couleursDisponibles = [...couleursPortes];
   const nombre = 1 + tirerIndice(2);
-  const portes = entree ? [entree] : [];
+  const portes: Porte[] = [];
+
+  if (murFace) {
+    const [couleur] = couleursDisponibles.splice(tirerIndice(couleursDisponibles.length), 1);
+    portes.push(creerPorte(murFace, couleur));
+  }
 
   while (portes.length < nombre) {
     const [mur] = mursDisponibles.splice(tirerIndice(mursDisponibles.length), 1);
@@ -169,12 +180,36 @@ function dessinerPorte(contexte: CanvasRenderingContext2D, porte: Porte, progres
   contexte.restore();
 }
 
+function ClassementChrono({ scores }: { scores: ScoreChrono[] }) {
+  return (
+    <div className="classement-chrono">
+      <h3>Meilleurs scores locaux</h3>
+      {scores.length ? (
+        <ol>
+          {scores.map(({ salles, tempsMs, points }, index) => (
+            <li key={index}>
+              <span>{points} pts</span>
+              <span>{salles}/{sallesChronoMax} salles</span>
+              <span>{formaterChrono(tempsMs, true)}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <p>Aucun résultat enregistré.</p>}
+    </div>
+  );
+}
+
 export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const vignetteRef = useRef<HTMLCanvasElement>(null);
   const choisirRenfortRef = useRef<((renfort: RenfortBoss) => void) | null>(null);
   const premierRenfortRef = useRef<HTMLButtonElement>(null);
   const [partie, setPartie] = useState(0);
+  const [mode, setMode] = useState<ModeJeu | null>(null);
+  const [chrono, setChrono] = useState<ScoreChrono>({ salles: 0, tempsMs: 0, points: 0 });
+  const [resultatChrono, setResultatChrono] = useState<ScoreChrono | null>(null);
+  const [classementChrono, setClassementChrono] = useState(lireClassementChrono);
+  const classementCourantRef = useRef(classementChrono);
   const [decor, setDecor] = useState(0);
   const [vie, setVie] = useState(vieMax);
   const [vieMaxJoueur, setVieMaxJoueur] = useState(vieMax);
@@ -197,6 +232,8 @@ export default function MiniJeu() {
   }, [decor]);
 
   useEffect(() => {
+    if (!mode) return;
+
     const canvas = canvasRef.current;
     const contexte = canvas?.getContext('2d');
     if (!canvas || !contexte) return;
@@ -247,6 +284,13 @@ export default function MiniJeu() {
     let dernierTempsVague = 0;
     let derniereArmeProche: Arme | null = null;
     let pauseRenfort: number | undefined;
+    let tempsChrono = 0;
+    let sallesChrono = 0;
+    let sallesChronoAffichees = 0;
+    let pointsChrono = 0;
+    let pointsChronoAffiches = 0;
+    let secondeChronoAffichee = 0;
+    let partieChronoTerminee = false;
 
     function activerEffet(effet: Effet) {
       window.clearInterval(minuterie);
@@ -351,7 +395,7 @@ export default function MiniJeu() {
 
     function appuyer(event: KeyboardEvent) {
       const touche = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (!combat.vie || pauseRenfort !== undefined) return;
+      if (!combat.vie || pauseRenfort !== undefined || partieChronoTerminee) return;
 
       if (touche === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
@@ -397,7 +441,7 @@ export default function MiniJeu() {
     }
 
     function vagueEpee(event: MouseEvent) {
-      if (event.button !== 2 || combat.arme !== 'epee' || pauseRenfort !== undefined) return;
+      if (event.button !== 2 || combat.arme !== 'epee' || pauseRenfort !== undefined || partieChronoTerminee) return;
 
       const cible = positionPointeur(event);
       const degats = Date.now() < finEffet ? effetActif?.degats : undefined;
@@ -420,7 +464,7 @@ export default function MiniJeu() {
     }
 
     function commencerTir(event: PointerEvent) {
-      if (event.button !== 0 || !combat.vie || visee || pauseRenfort !== undefined) return;
+      if (event.button !== 0 || !combat.vie || visee || pauseRenfort !== undefined || partieChronoTerminee) return;
 
       (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
       visee = { id: event.pointerId, x: 0, y: 0 };
@@ -433,8 +477,10 @@ export default function MiniJeu() {
     }
 
     function avancer(maintenant: number) {
-      const secondes = Math.min((maintenant - derniereImage) / 1000, 0.05);
+      const intervalleMs = Math.max(0, maintenant - derniereImage);
+      const secondes = Math.min(intervalleMs / 1000, 0.05);
       derniereImage = maintenant;
+      if (mode === 'chrono') tempsChrono += intervalleMs;
       const dx = Number(touches.has('ArrowRight') || touches.has('d'))
         - Number(touches.has('ArrowLeft') || touches.has('q'));
       const dy = Number(touches.has('ArrowDown') || touches.has('s'))
@@ -458,21 +504,23 @@ export default function MiniJeu() {
       const porteFranchie = ouverturePortes === 1 ? portes.find((porte) => franchitPorte(porte, x, y)) : undefined;
       if (porteFranchie) {
         salle += 1;
-        const entree = creerPorte(mursOpposes[porteFranchie.mur], porteFranchie.couleur);
-        portes = genererPortes(entree);
+        const arrivee = positionEntree(porteFranchie.mur);
+        portes = genererPortes(porteFranchie.mur);
         ouverturePortes = 0;
         setPortesOuvertes(false);
         const typeBoss = salle === prochainBoss.salle ? prochainBoss.type : undefined;
-        preparerSalleCombat(combat, typeBoss, salle - (premiereVictoireBoss ?? salle));
+        preparerSalleCombat(combat, typeBoss, salle - (premiereVictoireBoss ?? salle), {
+          x: arrivee.x + tailleJoueur / 2,
+          y: arrivee.y + tailleJoueur / 2,
+        });
 
         if (typeBoss) {
           trancheBoss += 1;
           prochainBoss = planifierBoss(trancheBoss);
           afficherBoss();
         }
-        const position = positionEntree(entree.mur);
-        x = position.x;
-        y = position.y;
+        x = arrivee.x;
+        y = arrivee.y;
         vitesseX = 0;
         vitesseY = 0;
 
@@ -490,19 +538,44 @@ export default function MiniJeu() {
 
       tirer();
       const vieAvant = combat.vie;
+      const degatsRecusAvant = combat.degatsRecus;
       const protectionAvant = combat.invulnerableJusqua;
       const vieBossAvant = combat.boss?.vie;
       const phaseBossAvant = combat.boss?.phase;
       avancerCombat(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur, secondes);
+
+      const salleNettoyee = salleTerminee(combat);
+      if (mode === 'chrono') {
+        const gagneSalle = salleNettoyee && combat.vie > 0 && salle > sallesChrono;
+        if (gagneSalle) sallesChrono = salle;
+        pointsChrono = ajusterPointsChrono(pointsChrono, gagneSalle, combat.degatsRecus - degatsRecusAvant);
+      }
+      const victoireChrono = mode === 'chrono' && sallesChrono === sallesChronoMax && combat.vie > 0;
+      const chronoTermine = mode === 'chrono' && (victoireChrono || combat.vie === 0);
 
       afficherArmeProche();
       if (combat.boss?.vie !== vieBossAvant || combat.boss?.phase !== phaseBossAvant) afficherBoss();
       if (vieBossAvant !== undefined && !combat.boss && combat.vie > 0) {
         premiereVictoireBoss ??= salle;
         setDecor((courant) => (courant + 1) % decorsCombat.length);
-        pauseRenfort = Date.now();
-        arreter();
-        setChoixRenfort(true);
+        if (!chronoTermine) {
+          pauseRenfort = Date.now();
+          arreter();
+          setChoixRenfort(true);
+        }
+      }
+
+      if (mode === 'chrono' && !chronoTermine) {
+        const seconde = Math.floor(tempsChrono / 1000);
+        if (
+          seconde !== secondeChronoAffichee || sallesChrono !== sallesChronoAffichees ||
+          pointsChrono !== pointsChronoAffiches
+        ) {
+          secondeChronoAffichee = seconde;
+          sallesChronoAffichees = sallesChrono;
+          pointsChronoAffiches = pointsChrono;
+          setChrono({ salles: sallesChrono, tempsMs: tempsChrono, points: pointsChrono });
+        }
       }
 
       const tempsVague = combat.arme === 'epee' ? Math.max(0, Math.ceil(combat.prochaineVague - combat.temps)) : 0;
@@ -511,8 +584,8 @@ export default function MiniJeu() {
         setSecondesVague(tempsVague);
       }
 
-      if (salleTerminee(combat) && ouverturePortes < 1) {
-        ouverturePortes = Math.min(1, ouverturePortes + secondes * 4);
+      if (salleNettoyee && ouverturePortes < 1) {
+        ouverturePortes = victoireChrono ? 1 : Math.min(1, ouverturePortes + secondes * 4);
         if (ouverturePortes === 1) setPortesOuvertes(true);
       }
 
@@ -524,7 +597,18 @@ export default function MiniJeu() {
       }
 
       dessiner();
-      if (combat.vie > 0) {
+      if (chronoTermine) {
+        partieChronoTerminee = true;
+        const resultat = { salles: sallesChrono, tempsMs: Math.round(tempsChrono), points: pointsChrono };
+        arreter();
+        window.clearInterval(minuterie);
+        setEffetAffiche(null);
+        setChrono(resultat);
+        setResultatChrono(resultat);
+        const classement = enregistrerScoreChrono(resultat, classementCourantRef.current);
+        classementCourantRef.current = classement;
+        setClassementChrono(classement);
+      } else if (combat.vie > 0) {
         if (pauseRenfort === undefined) image = window.requestAnimationFrame(avancer);
       } else {
         window.clearInterval(minuterie);
@@ -571,9 +655,13 @@ export default function MiniJeu() {
       for (const image of Object.values(images)) image.removeEventListener('load', actualiserVignette);
       window.clearInterval(minuterie);
     };
-  }, [partie]);
+  }, [mode, partie]);
 
-  function rejouer() {
+  function lancerPartie(nouveauMode: ModeJeu | null) {
+    setMode(nouveauMode);
+    setChrono({ salles: 0, tempsMs: 0, points: 0 });
+    setResultatChrono(null);
+    setEffetAffiche(null);
     setVie(vieMax);
     setVieMaxJoueur(vieMax);
     setChoixRenfort(false);
@@ -599,7 +687,12 @@ export default function MiniJeu() {
         >
           <header className="entete-jeu">
             <h1 id="titre-jeu">Mémoire 2046</h1>
-            <div className="infos-jeu">
+            {mode && <div className="infos-jeu">
+              {mode === 'chrono' && (
+                <span className="chrono-jeu" role="timer">
+                  {formaterChrono(chrono.tempsMs)} · {chrono.points} pts
+                </span>
+              )}
               <span className="vie-jeu">Vie {formatVie.format(vie)}/{vieMaxJoueur}</span>
               <span className="arme-jeu" role="status">
                 <canvas ref={vignetteRef} width={128} height={70} aria-hidden="true" />
@@ -621,7 +714,8 @@ export default function MiniJeu() {
                 </span>
                 {effetAffiche && <span role="timer"> · {effetAffiche.secondes} s</span>}
               </div>
-            </div>
+              <button type="button" className="retour-modes" onClick={() => lancerPartie(null)}>Modes</button>
+            </div>}
           </header>
           <div className="surface-jeu">
             <img className="decor-jeu" src={decorsCombat[decor]} alt="" draggable={false} />
@@ -680,10 +774,44 @@ export default function MiniJeu() {
                 </div>
               </div>
             )}
-            {vie === 0 && (
+            {mode === null && (
+              <div className="menu-jeu">
+                <div className="menu-jeu__panneau">
+                  <h2>Choisis un mode</h2>
+                  <div className="menu-jeu__options">
+                    <button type="button" onClick={() => lancerPartie('infini')}>
+                      <strong>Infini</strong>
+                      <span>Enchaîne les salles aussi longtemps que tu survis.</span>
+                    </button>
+                    <button type="button" onClick={() => lancerPartie('chrono')}>
+                      <strong>Chrono · {sallesChronoMax} salles</strong>
+                      <span>{pointsParSalle} points par salle · −{pointsPerdusParPV} par PV perdu. À égalité, le meilleur temps l’emporte.</span>
+                    </button>
+                  </div>
+                  <ClassementChrono scores={classementChrono} />
+                </div>
+              </div>
+            )}
+            {resultatChrono && (
+              <div className="menu-jeu">
+                <div className="menu-jeu__panneau">
+                  <h2>{resultatChrono.salles === sallesChronoMax ? 'Défi réussi' : 'Partie terminée'}</h2>
+                  <p>{resultatChrono.salles}/{sallesChronoMax} salles · {resultatChrono.points} pts · {formaterChrono(resultatChrono.tempsMs, true)}</p>
+                  <ClassementChrono scores={classementChrono} />
+                  <div className="menu-jeu__actions">
+                    <button type="button" onClick={() => lancerPartie('chrono')}>Rejouer</button>
+                    <button type="button" onClick={() => lancerPartie(null)}>Choisir un mode</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {mode === 'infini' && vie === 0 && (
               <div className="fin-jeu">
                 <p>Partie terminée</p>
-                <button type="button" onClick={rejouer}>Rejouer</button>
+                <div className="menu-jeu__actions">
+                  <button type="button" onClick={() => lancerPartie('infini')}>Rejouer</button>
+                  <button type="button" onClick={() => lancerPartie(null)}>Choisir un mode</button>
+                </div>
               </div>
             )}
           </div>

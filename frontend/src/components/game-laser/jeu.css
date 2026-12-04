@@ -254,6 +254,108 @@
   margin: 0;
 }
 
+.chrono-jeu {
+  color: #fff1a1;
+  white-space: nowrap;
+}
+
+.infos-jeu .retour-modes {
+  color: #b7f4ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-jeu {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(8px, 2vw, 22px);
+  background: #101f52ed;
+}
+
+.menu-jeu__panneau {
+  width: min(460px, 100%);
+  text-align: center;
+}
+
+.menu-jeu h2 {
+  margin: 0 0 8px;
+  color: #fff1a1;
+  font-size: clamp(1.05rem, 3vw, 1.65rem);
+}
+
+.menu-jeu p {
+  margin: 4px 0;
+  font-size: clamp(0.7rem, 1.6vw, 0.9rem);
+}
+
+.menu-jeu__options,
+.menu-jeu__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.menu-jeu__actions {
+  margin-top: 8px;
+}
+
+.menu-jeu button {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  padding: clamp(5px, 1.2vw, 10px);
+  border: 1px solid #70f1ce;
+  border-radius: 6px;
+  background: #243b79;
+  color: #edf7fc;
+  font: inherit;
+  font-size: clamp(0.7rem, 1.7vw, 0.95rem);
+  cursor: pointer;
+}
+
+.menu-jeu button strong {
+  color: #70f1ce;
+}
+
+.menu-jeu button:hover,
+.menu-jeu button:focus-visible,
+.infos-jeu .retour-modes:hover,
+.infos-jeu .retour-modes:focus-visible {
+  outline: 2px solid #fff1a1;
+  outline-offset: -2px;
+}
+
+.classement-chrono {
+  margin-top: 8px;
+  border-top: 1px solid #a9c5ff30;
+  font-size: clamp(0.68rem, 1.6vw, 0.85rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.classement-chrono h3 {
+  margin: 6px 0;
+}
+
+.classement-chrono ol {
+  margin: 0;
+  padding-left: 1.8rem;
+  text-align: left;
+}
+
+.classement-chrono li {
+  padding: 2px 0;
+}
+
+.classement-chrono li span {
+  display: inline-block;
+  width: 33.333%;
+  text-align: center;
+}
+
 .renfort-jeu {
   z-index: 1;
   padding: clamp(6px, 2vw, 18px);

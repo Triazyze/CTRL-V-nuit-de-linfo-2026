@@ -85,6 +85,7 @@ type Combat = {
   temps: number;
   vie: number;
   vieMax: number;
+  degatsRecus: number;
   bonusDegats: number;
   bonusCadence: number;
   invulnerableJusqua: number;
@@ -122,6 +123,7 @@ export function creerCombat(largeur: number, hauteur: number): Combat {
     temps: 0,
     vie: vieMax,
     vieMax,
+    degatsRecus: 0,
     bonusDegats: 0,
     bonusCadence: 0,
     invulnerableJusqua: 0,
@@ -152,7 +154,9 @@ export function appliquerRenfortBoss(combat: Combat, renfort: RenfortBoss) {
   }
 }
 
-export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, sallesApresPremierBoss = 0) {
+export function preparerSalleCombat(
+  combat: Combat, typeBoss?: TypeBoss, sallesApresPremierBoss = 0, arrivee?: { x: number; y: number },
+) {
   const { largeur, hauteur } = combat;
   combat.invulnerableJusqua = combat.temps + 0.5;
   combat.projectiles = [];
@@ -163,13 +167,23 @@ export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, sallesA
   combat.coupAffiche = undefined;
   combat.ramassage = undefined;
   combat.mobs = [];
-  combat.boss = typeBoss ? creerBoss(typeBoss, largeur * 0.5, hauteur * 0.26, combat.temps) : undefined;
-  if (combat.boss) return;
+  combat.boss = undefined;
+  if (typeBoss) {
+    const x = largeur / 2 + (arrivee ? Math.sign(largeur / 2 - arrivee.x) * largeur * 0.25 : 0);
+    const y = hauteur / 2 + (arrivee ? Math.sign(hauteur / 2 - arrivee.y) : -1) * hauteur * 0.24;
+    combat.boss = creerBoss(typeBoss, x, y, combat.temps);
+    return;
+  }
 
-  // Les points sont espacés et la zone autour du joueur reste libre au départ.
-  const positions = [0.18, 0.39, 0.61, 0.82].flatMap((colonne) =>
+  const candidats = [0.18, 0.39, 0.61, 0.82].flatMap((colonne) =>
     [0.22, 0.52, 0.8].map((ligne) => ({ x: largeur * colonne, y: hauteur * ligne })),
-  ).filter(({ x, y }) => Math.hypot(x - largeur / 2, y - hauteur / 2) >= 135);
+  );
+  const nombre = 2 + Math.floor(Math.random() * 3);
+  const positions = arrivee
+    ? candidats
+      .sort((a, b) => Math.hypot(b.x - arrivee.x, b.y - arrivee.y) - Math.hypot(a.x - arrivee.x, a.y - arrivee.y))
+      .slice(0, nombre + 1)
+    : candidats.filter(({ x, y }) => Math.hypot(x - largeur / 2, y - hauteur / 2) >= 135);
 
   function tirerPosition() {
     const [position] = positions.splice(Math.floor(Math.random() * positions.length), 1);
@@ -181,7 +195,7 @@ export function preparerSalleCombat(combat: Combat, typeBoss?: TypeBoss, sallesA
 
   const niveauMob = 1 + Math.min(0.75, sallesApresPremierBoss * 0.05);
   const types = sallesApresPremierBoss > 0 ? mobsAvances : mobsInitiaux;
-  const nombreMobs = Math.min(positions.length, 2 + Math.floor(Math.random() * 3));
+  const nombreMobs = Math.min(positions.length, nombre);
   combat.mobs = Array.from({ length: nombreMobs }, () => {
     const type = types[Math.floor(Math.random() * types.length)];
     const profil = profilsMobs[type];
@@ -316,7 +330,9 @@ function evaluerCoupEpee(combat: Combat) {
 function blesserJoueur(combat: Combat, degats = 1) {
   if (combat.temps < combat.invulnerableJusqua || combat.vie === 0) return;
 
-  combat.vie = Math.max(0, combat.vie - Math.ceil(degats - 1e-9));
+  const pvPerdus = Math.min(combat.vie, Math.ceil(degats - 1e-9));
+  combat.vie -= pvPerdus;
+  combat.degatsRecus += pvPerdus;
   combat.invulnerableJusqua = combat.temps + 0.65;
 }
 
