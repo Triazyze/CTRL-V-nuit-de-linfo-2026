@@ -1,7 +1,7 @@
 import type { LithaColors } from './colors';
 import { DRINKS, type DrinkName } from './drinks';
 import { cupIconHtml } from './icon';
-import { ICON_VIEW, MACHINE_W, TOP_VIEW, surfacePoint } from './template';
+import { ICON_VIEW, MACHINE_W, READY_SCALE, TOP_VIEW, surfacePoint } from './template';
 
 // Cadrage de l'icône de tasse dans le repère de la machine : sert à poser
 // l'icône exactement sur la tasse de la machine au départ.
@@ -63,9 +63,18 @@ const JUG_SVG = `
  * Scène finale : la machine s'efface, un comptoir en bois monte du bas de la page
  * et la tasse vient s'y poser, sur une serviette Litha, à côté d'un carré de chocolat.
  * Pour l'espresso et le café long, une cruche verse ensuite un cœur de crème.
- * Renvoie la durée de la scène en ms.
+ * Renvoie la durée de la scène et l'instant où la tasse touche le comptoir (ms).
  */
-export function serveCup(root: HTMLElement, opts: ServeOptions): number {
+export interface ServeScene {
+  /** Durée totale de la scène (ms). */
+  duration: number;
+  /** Instant où la tasse touche le comptoir (ms). */
+  landed: number;
+  /** Plongée dans la tasse : instant de départ et centre de la surface du liquide (px). Absente sans animation. */
+  dive?: { at: number; x: number; y: number; rx: number; ry: number };
+}
+
+export function serveCup(root: HTMLElement, opts: ServeOptions): ServeScene {
   const doc = root.ownerDocument;
   const win = doc.defaultView ?? window;
   const drink = DRINKS[opts.drink];
@@ -146,14 +155,14 @@ export function serveCup(root: HTMLElement, opts: ServeOptions): number {
     dialog.style.opacity = '0';
   }
 
+  // Centre de la surface du liquide dans la tasse servie (px).
+  const surface = surfacePoint(drink);
+  const liquidX = left + ((surface.x - ICON_X) / ICON_W) * width;
+  const liquidY = top + ((surface.y - ICON_Y) / ICON_H) * height;
   const icon = cup.querySelector<HTMLElement>('.litha-icon');
   if (withArt && icon) {
     if (animated) {
-      pourWithJug(layer, icon, {
-        x: left + ((surfacePoint(drink).x - ICON_X) / ICON_W) * width,
-        y: top + ((surfacePoint(drink).y - ICON_Y) / ICON_H) * height,
-        width,
-      });
+      pourWithJug(layer, icon, { x: liquidX, y: liquidY, width });
       message.style.transitionDelay = `${JUG.untilt / 1000}s`;
     } else {
       icon.classList.add('litha-poured');
@@ -162,8 +171,20 @@ export function serveCup(root: HTMLElement, opts: ServeOptions): number {
 
   // Laisse le navigateur placer le comptoir hors écran avant de le faire monter.
   win.setTimeout(() => layer.classList.add('litha-serve-in'), 20);
-  if (!animated) return 1400;
-  return withArt ? JUG.exit + 1400 : 2700;
+  if (!animated) return { duration: 1400, landed: 0 };
+  return {
+    duration: withArt ? JUG.exit + 1400 : 2700,
+    landed: LANDED,
+    // On laisse le temps d'admirer la tasse (et le cœur) avant de plonger dedans.
+    dive: {
+      at: withArt ? JUG.exit + 700 : LANDED + 1300,
+      x: liquidX,
+      y: liquidY,
+      // Ellipse de la surface dans la tasse servie (vue d'un peu plus haut, tasse grossie).
+      rx: ((drink.width / 2) * width * READY_SCALE) / ICON_W,
+      ry: (TOP_VIEW.surface * width * READY_SCALE) / ICON_W,
+    },
+  };
 }
 
 // La cruche arrive au-dessus de la tasse, s'incline, verse la crème (le cœur se
@@ -217,4 +238,91 @@ function pourWithJug(layer: HTMLElement, icon: HTMLElement, surface: { x: number
   );
   // Le cœur se forme dès que la crème touche la surface.
   layer.ownerDocument.defaultView?.setTimeout(() => icon.classList.add('litha-poured'), JUG.pour + 80);
+}
+
+/** Durée de la plongée : la caméra descend dans la tasse jusqu'à ce que la boisson remplisse l'écran. */
+export const DIVE_MS = 1400;
+/** Moment de la plongée (en proportion) où la crème remplit tout l'écran. */
+const DIVE_COVERED = 0.55;
+/** Instant (ms) où l'écran est entièrement couvert par la crème : on peut changer de page. */
+export const DIVE_COVERED_MS = Math.round(DIVE_MS * (DIVE_COVERED + 0.02));
+// Part opaque de la crème (le reste est un bord doux).
+const OPAQUE = 0.8;
+
+/**
+ * Plongée dans la tasse : une crème texturée est posée exactement sur la surface du
+ * liquide, puis toute la scène (tasse comprise) grossit vers elle jusqu'à ce qu'elle
+ * remplisse l'écran. La crème reste toujours dans la tasse, comme une vraie caméra.
+ */
+export function diveIntoCup(root: HTMLElement, dive: NonNullable<ServeScene['dive']>): void {
+  const doc = root.ownerDocument;
+  const win = doc.defaultView ?? window;
+  const layer = root.querySelector<HTMLElement>('.litha-serve');
+  if (!layer) return;
+  const { x, y, rx, ry } = dive;
+  // Zoom final : la partie opaque de l'ellipse couvre l'écran, coins compris.
+  const coverX = Math.max(x, win.innerWidth - x);
+  const coverY = Math.max(y, win.innerHeight - y);
+  const zoom = Math.hypot(coverX / rx, coverY / ry) / OPAQUE;
+
+  const liquid = doc.createElement('div');
+  liquid.className = 'litha-dive';
+  liquid.style.left = `${x - rx}px`;
+  liquid.style.top = `${y - ry}px`;
+  liquid.style.width = `${rx * 2}px`;
+  liquid.style.height = `${ry * 2}px`;
+  layer.appendChild(liquid);
+  root.classList.add('litha-diving');
+  // Le message s'efface tout de suite (son délai d'apparition ne doit pas retarder sa disparition).
+  const message = root.querySelector<HTMLElement>('.litha-served-message');
+  if (message) message.style.transitionDelay = '0s';
+
+  // Voile de crème plein écran, non zoomé, placé sous la scène : invisible tant que la crème
+  // zoomée couvre l'écran, il garantit que la page d'origine est cachée au moment du
+  // changement, même si le navigateur n'affiche pas un calque aussi agrandi (Firefox).
+  const veil = doc.createElement('div');
+  veil.className = 'litha-dive litha-veil';
+  root.insertBefore(veil, layer);
+  veil.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: DIVE_MS * 0.15,
+    delay: DIVE_MS * (DIVE_COVERED - 0.15),
+    easing: 'ease-in',
+    fill: 'both',
+  });
+
+  // La crème texturée prend le relais une fois la caméra proche : on voit encore le cœur au début.
+  liquid.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: DIVE_MS * 0.25,
+    delay: DIVE_MS * 0.22,
+    easing: 'ease-in-out',
+    fill: 'both',
+  });
+  // Étapes en progression géométrique : la vitesse de zoom paraît constante. La crème
+  // remplit l'écran à DIVE_COVERED, puis la caméra continue de descendre doucement.
+  layer.style.transformOrigin = `${x}px ${y}px`;
+  layer.animate(
+    [
+      { transform: 'none', easing: 'ease-in' },
+      { transform: `scale(${zoom ** 0.15})`, offset: 0.2 },
+      { transform: `scale(${zoom ** 0.5})`, offset: 0.38 },
+      { transform: `scale(${zoom})`, offset: DIVE_COVERED },
+      { transform: `scale(${zoom * 1.2})` },
+    ],
+    { duration: DIVE_MS, fill: 'forwards' },
+  );
+}
+
+/** Durée du fondu final, pendant que la caméra continue de descendre dans la tasse. */
+export const DIVE_FADE_MS = 600;
+
+/**
+ * Fondu de fin de plongée : toute la scène s'efface sur la nouvelle page pendant que
+ * la caméra continue de descendre. Lancé une fois la nouvelle page affichée.
+ */
+export function fadeDuringDive(root: HTMLElement): void {
+  root.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: DIVE_FADE_MS,
+    easing: 'ease-in-out',
+    fill: 'forwards',
+  });
 }

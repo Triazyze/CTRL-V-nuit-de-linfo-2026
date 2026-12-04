@@ -11,7 +11,7 @@ import { MACHINE_H, MACHINE_W, SCREEN, SHOTS, machineSvg, type Shot } from './te
 import { createPourSound, type PourSound } from './sound';
 import { COLOR_VARS, type LithaColors } from './colors';
 import { drinkIcon } from './icon';
-import { serveCup } from './serve';
+import { DIVE_COVERED_MS, DIVE_FADE_MS, DIVE_MS, diveIntoCup, fadeDuringDive, serveCup } from './serve';
 
 export type { LithaColors } from './colors';
 
@@ -44,8 +44,20 @@ export interface LithaLoaderOptions {
   oopsChance?: number;
   /** Page vers laquelle rediriger au clic sur le bouton. Sans valeur, on revient sur la page. */
   redirectTo?: string;
+  /**
+   * Appelé quand la tasse se pose sur le comptoir. Idéal pour changer de page dans
+   * une application monopage : la nouvelle page apparaît derrière, puis le fondu la révèle.
+   * S'il renvoie une promesse, le fondu attend qu'elle soit résolue (2 s au plus) : renvoyez-en
+   * une qui se résout quand la nouvelle page est affichée pour une transition parfaite.
+   */
+  onServed?: () => void | Promise<unknown>;
   /** Au clic sur le bouton, la tasse est servie sur un comptoir avant le fondu. Défaut : `true`. */
   serve?: boolean;
+  /**
+   * Transition de fin, après le service : `'dive'` plonge dans la tasse (la boisson envahit
+   * l'écran puis se dissout), `'fade'` couvre puis efface la scène en fondu. Défaut : `'dive'`.
+   */
+  transition?: 'dive' | 'fade';
   /** Message affiché au-dessus de la tasse servie. Défaut : `'Bonne dégustation !'`. */
   servedMessage?: string;
   /** Affiche le pourcentage en mode progression. Défaut : `true`. */
@@ -74,7 +86,11 @@ const PARALLAX = 0.3;
 // Écoulement minimal quand le chargement s'est terminé pendant le choix.
 const CATCH_UP_MS = 1400;
 // Durée du fondu final, vers la page actuelle ou la page suivante.
-const LEAVE_MS = 500;
+const LEAVE_MS = 700;
+// Avec `onServed`, le fond devient opaque avant le changement de page : il se fait caché.
+const COVER_MS = 450;
+// Attente maximale de la promesse renvoyée par `onServed` avant de révéler la page.
+const SERVED_WAIT_MS = 2000;
 // Le menu ignore les clics juste après l'ouverture : la touche ou le clic qui a
 // lancé la machine ne doit pas choisir une boisson à la place de l'utilisateur.
 const MENU_GUARD_MS = 400;
@@ -82,9 +98,12 @@ const MENU_GUARD_MS = 400;
 let uidCounter = 0;
 
 type Options = Required<
-  Omit<LithaLoaderOptions, 'colors' | 'container' | 'onClose' | 'onChoose' | 'redirectTo' | 'readyMessage'>
+  Omit<LithaLoaderOptions, 'colors' | 'container' | 'onClose' | 'onChoose' | 'onServed' | 'redirectTo' | 'readyMessage'>
 > &
-  Pick<LithaLoaderOptions, 'colors' | 'container' | 'onClose' | 'onChoose' | 'redirectTo' | 'readyMessage'>;
+  Pick<
+    LithaLoaderOptions,
+    'colors' | 'container' | 'onClose' | 'onChoose' | 'onServed' | 'redirectTo' | 'readyMessage'
+  >;
 
 export class LithaLoader {
   private readonly opts: Options;
@@ -112,6 +131,7 @@ export class LithaLoader {
   private previousFocus: Element | null = null;
   private sound: PourSound | null = null;
   private openedAt = 0;
+  private served = false;
 
   constructor(options: LithaLoaderOptions = {}) {
     this.opts = {
@@ -129,6 +149,7 @@ export class LithaLoader {
       oopsChance: 0.1,
       mode: 'normal',
       serve: true,
+      transition: 'dive',
       servedMessage: 'Bonne dégustation !',
       ...options,
     };
@@ -159,6 +180,7 @@ export class LithaLoader {
     this.loaded = false;
     this.flash = null;
     this.messageIndex = 0;
+    this.served = false;
     const root = this.mount();
     this.openedAt = Date.now();
 
@@ -518,12 +540,39 @@ export class LithaLoader {
     clearTimeout(this.closeTimer);
     root.classList.add('litha-serving');
     this.query<HTMLElement>('.litha-status').textContent = this.opts.servedMessage;
-    const duration = serveCup(root, {
+    const { duration, landed, dive } = serveCup(root, {
       drink: this.opts.drink,
       colors: this.opts.colors,
       message: this.opts.servedMessage,
       reduced: this.reducedMotion(),
     });
+    if (dive && this.opts.transition === 'dive') {
+      this.serveTimer = setTimeout(() => {
+        diveIntoCup(root, dive);
+        if (this.opts.redirectTo) {
+          // Vers une autre page : on plonge jusqu'au bout, puis le navigateur change de page.
+          this.serveTimer = setTimeout(() => this.finish(), DIVE_MS);
+          return;
+        }
+        // La page change quand la crème remplit l'écran (aucun flash de fond). Le fondu ne
+        // commence qu'une fois la nouvelle page affichée, sinon on reverrait l'ancienne.
+        this.serveTimer = setTimeout(() => {
+          void this.notifyServed().then(() => {
+            if (this.root !== root) return;
+            fadeDuringDive(root);
+            this.serveTimer = setTimeout(() => this.finish(), DIVE_FADE_MS);
+          });
+        }, DIVE_COVERED_MS);
+      }, dive.at);
+      return;
+    }
+    if (this.opts.onServed) {
+      // Le fond se couvre quand la tasse touche le comptoir, puis l'application change de page derrière.
+      this.closeTimer = setTimeout(() => {
+        root.classList.add('litha-covering');
+        this.closeTimer = setTimeout(() => this.notifyServed(), COVER_MS);
+      }, landed);
+    }
     this.serveTimer = setTimeout(() => this.leave(), duration);
   }
 
@@ -535,8 +584,21 @@ export class LithaLoader {
     this.serveTimer = setTimeout(() => this.finish(), LEAVE_MS);
   }
 
+  /** Prévient l'application une seule fois que la tasse est servie. */
+  private notifyServed(): Promise<void> {
+    if (this.served) return Promise.resolve();
+    this.served = true;
+    const result = this.opts.onServed?.();
+    if (!(result instanceof Promise)) return Promise.resolve();
+    // On n'attend pas indéfiniment une application qui ne répondrait pas.
+    const timeout = new Promise<void>((resolve) => setTimeout(resolve, SERVED_WAIT_MS));
+    return Promise.race([result.then(() => undefined, () => undefined), timeout]);
+  }
+
   private finish(): void {
     const target = this.opts.redirectTo;
+    // Service sauté (Échap, `serve: false`) : l'application doit quand même changer de page.
+    this.notifyServed();
     this.stop();
     if (target) window.location.assign(target);
   }

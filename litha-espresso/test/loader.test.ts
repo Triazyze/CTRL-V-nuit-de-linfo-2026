@@ -142,6 +142,82 @@ describe('LithaLoader', () => {
       expect(onClose).toHaveBeenCalledOnce();
     });
 
+    it('onServed est appelé une seule fois, une fois le fond couvert après la pose de la tasse', () => {
+      const onServed = vi.fn();
+      new LithaLoader({ drink: 'espresso', onServed }).start().complete();
+      closeBtn().click();
+      expect(onServed).not.toHaveBeenCalled();
+      // jsdom n'anime pas : la tasse est posée tout de suite, puis le fond se couvre.
+      vi.advanceTimersByTime(0);
+      expect(overlay()!.classList.contains('litha-covering')).toBe(true);
+      expect(onServed).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(450);
+      expect(onServed).toHaveBeenCalledOnce();
+      vi.advanceTimersByTime(10_000);
+      expect(onServed).toHaveBeenCalledOnce();
+    });
+
+    it("attend la promesse d'onServed avant de révéler la page (plongée)", async () => {
+      // jsdom n'anime rien : un animate minimal fait emprunter le chemin de la plongée,
+      // et permet de repérer le fondu final de la fenêtre (opacité 1 → 0).
+      const fades: Element[] = [];
+      Element.prototype.animate = function (this: Element, frames: unknown) {
+        const json = JSON.stringify(frames);
+        if (this.classList.contains('litha-overlay') && json === '[{"opacity":1},{"opacity":0}]') fades.push(this);
+        return {} as Animation;
+      } as Element['animate'];
+      try {
+        let pageAffichee!: () => void;
+        const onServed = vi.fn(() => new Promise<void>((resolve) => (pageAffichee = resolve)));
+        const loader = new LithaLoader({ drink: 'cappuccino', onServed, oopsChance: 0 }).start().complete();
+        closeBtn().click();
+        // Service, plongée, puis changement de page (avant le délai de sécurité de 2 s).
+        await vi.advanceTimersByTimeAsync(3500);
+        expect(onServed).toHaveBeenCalledOnce();
+        // Nouvelle page pas encore affichée : la scène reste, le fondu n'a pas commencé.
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(fades).toHaveLength(0);
+        expect(loader.isOpen).toBe(true);
+        pageAffichee();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(fades).toHaveLength(1);
+        expect(loader.isOpen).toBe(false);
+      } finally {
+        delete (Element.prototype as { animate?: unknown }).animate;
+      }
+    });
+
+    it("n'attend pas indéfiniment une promesse d'onServed qui ne se résout jamais", async () => {
+      const fades: Element[] = [];
+      Element.prototype.animate = function (this: Element, frames: unknown) {
+        if (this.classList.contains('litha-overlay') && JSON.stringify(frames) === '[{"opacity":1},{"opacity":0}]') fades.push(this);
+        return {} as Animation;
+      } as Element['animate'];
+      try {
+        const loader = new LithaLoader({ drink: 'cappuccino', onServed: () => new Promise(() => {}), oopsChance: 0 })
+          .start()
+          .complete();
+        closeBtn().click();
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(fades).toHaveLength(1);
+        expect(loader.isOpen).toBe(false);
+      } finally {
+        delete (Element.prototype as { animate?: unknown }).animate;
+      }
+    });
+
+    it('onServed est appelé même si le service est sauté', () => {
+      const onServed = vi.fn();
+      new LithaLoader({ drink: 'espresso', onServed }).start().complete();
+      closeBtn().click();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(onServed).toHaveBeenCalledOnce();
+      const direct = vi.fn();
+      new LithaLoader({ drink: 'espresso', serve: false, onServed: direct }).start().complete();
+      closeBtn().click();
+      expect(direct).toHaveBeenCalledOnce();
+    });
+
     it('serve: false ferme directement au clic', () => {
       const loader = new LithaLoader({ drink: 'espresso', serve: false }).start().complete();
       closeBtn().click();

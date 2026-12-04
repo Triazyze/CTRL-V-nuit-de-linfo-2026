@@ -101,7 +101,9 @@ document.querySelector('#menu-espresso').innerHTML = drinkIcon('espresso');
 | `autoClose` | `false` | Par défaut, la fenêtre attend le clic sur « Déguster ». Un nombre (ms) la ferme automatiquement après `complete()` |
 | `oopsChance` | `0.1` | Probabilité que la machine « oublie la tasse » : le café coule sur l'égouttoir, puis la tasse arrive. `0` pour désactiver |
 | `serve` | `true` | Au clic sur « Déguster », un comptoir en bois monte du bas de la page et la tasse y est servie (serviette Litha, carré de chocolat, cœur de crème versé à la cruche pour l'espresso et le café long), puis fondu. `false` pour fermer directement |
+| `transition` | `'dive'` | Fin du service : `'dive'` plonge dans la tasse (la page apparaît en fondu pendant que la caméra descend dans la boisson), `'fade'` couvre puis efface la scène en fondu. Avec `prefers-reduced-motion`, toujours le fondu |
 | `servedMessage` | `'Bonne dégustation !'` | Message affiché au-dessus de la tasse servie |
+| `onServed` | | Appelé quand la tasse est servie (ou si le service est sauté), au moment où la crème couvre l'écran : changez de page ici dans une application monopage. S'il renvoie une promesse, le fondu attend qu'elle soit résolue (2 s au plus) : renvoyez-en une qui se résout quand la nouvelle page est affichée. Avec React Router, utilisez `navigate(chemin, { flushSync: true })` pour que la page s'affiche tout de suite |
 | `redirectTo` | | URL ouverte après le service. Sans valeur, on revient sur la page |
 | `showPercent` | `true` | Affiche le pourcentage en mode progression |
 | `colors` | couleurs Litha | `{ primary, accent, coffee, foam, background, text, backdrop }` |
