@@ -1,11 +1,13 @@
 # litha-espresso
 
+**Démo en ligne : https://triazyze.github.io/CTRL-V-nuit-de-linfo-2026/** · [npm](https://www.npmjs.com/package/litha-espresso)
+
 Un indicateur de chargement en JavaScript pur : une fenêtre modale où une machine à café **Litha Espresso** prépare la boisson choisie par l'utilisateur pendant que votre application charge. Quand c'est fini, la tasse est servie sur un comptoir et l'on revient sur la page.
 
 1. La caméra est zoomée sur l'écran tactile de la machine : l'utilisateur choisit sa boisson (2 × 2).
 2. Elle dézoome sur la machine entière, puis zoome sur la zone où le café coule.
 3. Le verre se remplit au rythme du chargement.
-4. « Déguster » : un comptoir en bois monte du bas de la page, la tasse y est posée, puis fondu.
+4. « Déguster » : un comptoir en bois monte du bas de la page et la tasse y est posée, puis la caméra s'avance vers la tasse et la page réapparaît en fondu.
 
 - Aucune dépendance, fonctionne avec n'importe quel framework (ou sans framework)
 - Chargement indéterminé **ou** progression réelle de 0 à 100 %
@@ -18,7 +20,8 @@ Un indicateur de chargement en JavaScript pur : une fenêtre modale où une mach
 - Caméra : zooms doux, arrière-plan en parallaxe et flou de profondeur de champ
 - Service sur un comptoir en bois vu d'un peu plus haut ; pour l'espresso et le café long, une cruche Litha verse un cœur de crème
 - Effet 3D : volumes, reflets et ombres ; sur mobile, la machine oscille doucement
-- Environ 15 Ko gzippés, sans image ni fichier audio
+- Mode caché « Lundi matin » (`mode: 'monday'`) : machine en surrégime, café qui déborde
+- Environ 16 Ko gzippés, sans image ni fichier audio, sans dépendance
 
 ## Installation
 
@@ -101,9 +104,9 @@ document.querySelector('#menu-espresso').innerHTML = drinkIcon('espresso');
 | `autoClose` | `false` | Par défaut, la fenêtre attend le clic sur « Déguster ». Un nombre (ms) la ferme automatiquement après `complete()` |
 | `oopsChance` | `0.1` | Probabilité que la machine « oublie la tasse » : le café coule sur l'égouttoir, puis la tasse arrive. `0` pour désactiver |
 | `serve` | `true` | Au clic sur « Déguster », un comptoir en bois monte du bas de la page et la tasse y est servie (serviette Litha, carré de chocolat, cœur de crème versé à la cruche pour l'espresso et le café long), puis fondu. `false` pour fermer directement |
-| `transition` | `'dive'` | Fin du service : `'dive'` plonge dans la tasse (la page apparaît en fondu pendant que la caméra descend dans la boisson), `'fade'` couvre puis efface la scène en fondu. Avec `prefers-reduced-motion`, toujours le fondu |
+| `transition` | `'dive'` | Fin du service : `'dive'` plonge vers la tasse (la caméra s'avance jusqu'à ce qu'elle remplisse l'écran, puis la nouvelle page apparaît en fondu pendant qu'elle continue d'avancer), `'fade'` couvre puis efface la scène en fondu. Avec `prefers-reduced-motion`, toujours le fondu |
 | `servedMessage` | `'Bonne dégustation !'` | Message affiché au-dessus de la tasse servie |
-| `onServed` | | Appelé quand la tasse est servie (ou si le service est sauté), au moment où la crème couvre l'écran : changez de page ici dans une application monopage. S'il renvoie une promesse, le fondu attend qu'elle soit résolue (2 s au plus) : renvoyez-en une qui se résout quand la nouvelle page est affichée. Avec React Router, utilisez `navigate(chemin, { flushSync: true })` pour que la page s'affiche tout de suite |
+| `onServed` | | Appelé quand la tasse est servie (ou si le service est sauté), une fois le fond devenu opaque derrière la tasse : changez de page ici dans une application monopage. S'il renvoie une promesse, le fondu attend qu'elle soit résolue (2 s au plus) : renvoyez-en une qui se résout quand la nouvelle page est affichée. Avec React Router, utilisez `navigate(chemin, { flushSync: true })` pour que la page s'affiche tout de suite |
 | `redirectTo` | | URL ouverte après le service. Sans valeur, on revient sur la page |
 | `showPercent` | `true` | Affiche le pourcentage en mode progression |
 | `colors` | couleurs Litha | `{ primary, accent, coffee, foam, background, text, backdrop }` |
@@ -122,6 +125,67 @@ Les couleurs sont des variables CSS, surchargeables globalement :
   --litha-title-font: Georgia, serif; /* police du titre */
 }
 ```
+
+## Avec React, Vue ou Angular
+
+Le composant est en JavaScript pur : il s'utilise tel quel dans n'importe quel framework. Il s'ajoute lui-même au `<body>`, il n'y a donc rien à afficher dans vos composants.
+
+**React** (avec React Router, changement de page sous la machine) :
+
+```tsx
+import { useNavigate } from 'react-router-dom';
+import { createLoader } from 'litha-espresso';
+
+function LienCafe({ to, children }: { to: string; children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const ouvrir = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const loader = createLoader({
+      onServed: async () => {
+        await navigate(to, { flushSync: true }); // la page s'affiche tout de suite
+      },
+    }).start();
+    chargerLaPage(to).then(() => loader.complete());
+  };
+  return <a href={to} onClick={ouvrir}>{children}</a>;
+}
+```
+
+**Vue 3** :
+
+```vue
+<script setup>
+import { createLoader } from 'litha-espresso';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+async function ouvrir(to) {
+  const loader = createLoader({ onServed: () => router.push(to) }).start();
+  await chargerLaPage(to);
+  loader.complete();
+}
+</script>
+```
+
+**Angular** :
+
+```ts
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { createLoader } from 'litha-espresso';
+
+@Component({ selector: 'app-lien-cafe', template: `<button (click)="ouvrir('/galerie')">Galerie</button>` })
+export class LienCafeComponent {
+  constructor(private router: Router) {}
+  async ouvrir(to: string) {
+    const loader = createLoader({ onServed: () => this.router.navigateByUrl(to) }).start();
+    await chargerLaPage(to);
+    loader.complete();
+  }
+}
+```
+
+`router.push` (Vue) et `navigateByUrl` (Angular) renvoient une promesse : le fondu attend que la nouvelle page soit affichée.
 
 ## Développement
 

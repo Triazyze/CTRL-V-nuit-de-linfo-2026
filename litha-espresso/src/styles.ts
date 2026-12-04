@@ -12,19 +12,6 @@ const WOOD_GRAIN =
   "%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.16 0 0 0 0 0.06 0 0 0 1.6 -0.55'/%3E%3C/filter%3E" +
   "%3Crect width='1600' height='260' filter='url(%23g)'/%3E%3C/svg%3E\")";
 
-// Crème vue de très près, pour la plongée dans la tasse : grandes mouchetures plus
-// sombres et petites bulles plus claires. Aucun motif concentrique.
-const CREMA_FLECKS =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E" +
-  "%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='3' seed='4'/%3E" +
-  "%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.18 0 0 0 0 0.06 0 0 0 2.2 -0.95'/%3E%3C/filter%3E" +
-  "%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E\")";
-const CREMA_BUBBLES =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E" +
-  "%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14' numOctaves='2' seed='11'/%3E" +
-  "%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.88 0 0 0 2.6 -1.7'/%3E%3C/filter%3E" +
-  "%3Crect width='600' height='600' filter='url(%23b)'/%3E%3C/svg%3E\")";
-
 // Hauteur (unités SVG) où la machine repose sur le plan de travail.
 const MACHINE_BASE = 244;
 
@@ -194,26 +181,10 @@ export const CSS = `
 /* Service : comptoir en bois qui monte du bas de la page, tasse posée dessus. */
 .litha-overlay{transition:opacity .25s ease,background-color .5s ease}
 .litha-serving{background:rgba(0,10,10,.5)}
-/* Plongée dans la tasse : la boisson (crème au centre, café au bord) envahit l'écran. */
-.litha-dive{
-  position:absolute;pointer-events:none;border-radius:50%;
-  /* Crème vue de très près : reflet de lumière décentré, mouchetures et petites bulles. */
-  background:
-    radial-gradient(ellipse 34% 26% at 36% 30%,rgba(255,255,255,.32),transparent 70%),
-    ${CREMA_BUBBLES},
-    ${CREMA_FLECKS},
-    var(--litha-foam);
-  background-size:100% 100%;
-  -webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent);mask-image:radial-gradient(closest-side,#000 80%,transparent);
-}
-/* Voile plein écran sous la scène : même crème, sans bord doux ni zoom. */
-.litha-dive.litha-veil{
-  inset:0;border-radius:0;-webkit-mask-image:none;mask-image:none;
-  background:
-    radial-gradient(ellipse 70% 55% at 42% 38%,rgba(255,255,255,.28),transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(60,30,10,.18)),
-    var(--litha-foam);
-}
+/* Plongée vers la tasse : derrière elle, le fond s'assombrit jusqu'à une couleur café
+   unie, qui cache la page d'origine pendant le changement de page. */
+.litha-overlay.litha-diving{background:#170c06;transition:background-color .75s ease-in;will-change:opacity}
+.litha-diving .litha-serve{will-change:transform}
 .litha-overlay.litha-diving .litha-served-message{opacity:0;transition:opacity .12s ease}
 /* Changement de page (onServed) : le fond devient opaque pour le cacher. */
 .litha-covering{background:var(--litha-bg);transition:background-color .45s ease}

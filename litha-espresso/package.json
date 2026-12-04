@@ -1,6 +1,25 @@
 {
   "name": "litha-espresso",
-  "version": "0.1.5",
+  "version": "0.1.8",
+  "description": "Loader JavaScript sans framework : une machine à café Litha Espresso qui remplit un verre pendant le chargement.",
+  "keywords": [
+    "loader",
+    "spinner",
+    "progress",
+    "modal",
+    "coffee",
+    "espresso",
+    "litha",
+    "vanilla-js",
+    "accessible"
+  ],
+  "homepage": "https://triazyze.github.io/CTRL-V-nuit-de-linfo-2026/",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Triazyze/CTRL-V-nuit-de-linfo-2026.git",
+    "directory": "litha-espresso"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -30,24 +49,6 @@
     "typescript": "^5.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Loader JavaScript sans framework : une machine à café Litha Espresso qui remplit un verre pendant le chargement.",
-  "keywords": [
-    "loader",
-    "spinner",
-    "progress",
-    "modal",
-    "coffee",
-    "espresso",
-    "litha",
-    "vanilla-js",
-    "accessible"
-  ],
-  "license": "MIT",
   "sideEffects": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Triazyze/CTRL-V-nuit-de-linfo-2026.git",
-    "directory": "litha-espresso"
-  },
   "unpkg": "./dist/index.global.js"
 }

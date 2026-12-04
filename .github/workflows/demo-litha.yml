@@ -1,0 +1,55 @@
+name: Démo Litha Espresso (GitHub Pages)
+
+# Publie la page de démo du loader : https://triazyze.github.io/CTRL-V-nuit-de-linfo-2026/
+on:
+  push:
+    branches: [main]
+    paths: ['litha-espresso/**', '.github/workflows/demo-litha.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build et publication de la démo
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: litha-espresso
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      # La démo importe ../dist/index.js : on reproduit cette arborescence.
+      - name: Assemblage du site
+        run: |
+          mkdir -p site/demo site/dist
+          cp demo/index.html site/demo/
+          cp dist/* site/dist/
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=demo/">
+          <title>Litha Espresso Loader</title>
+          <a href="demo/">Ouvrir la démo</a>
+          HTML
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: litha-espresso/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

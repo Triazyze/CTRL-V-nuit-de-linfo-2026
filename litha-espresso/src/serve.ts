@@ -240,75 +240,43 @@ function pourWithJug(layer: HTMLElement, icon: HTMLElement, surface: { x: number
   layer.ownerDocument.defaultView?.setTimeout(() => icon.classList.add('litha-poured'), JUG.pour + 80);
 }
 
-/** Durée de la plongée : la caméra descend dans la tasse jusqu'à ce que la boisson remplisse l'écran. */
+/** Durée de l'approche : la caméra s'avance jusqu'à ce que la tasse remplisse l'écran. */
 export const DIVE_MS = 1400;
-/** Moment de la plongée (en proportion) où la crème remplit tout l'écran. */
-const DIVE_COVERED = 0.55;
-/** Instant (ms) où l'écran est entièrement couvert par la crème : on peut changer de page. */
-export const DIVE_COVERED_MS = Math.round(DIVE_MS * (DIVE_COVERED + 0.02));
-// Part opaque de la crème (le reste est un bord doux).
-const OPAQUE = 0.8;
+/** Instant (ms) où le fond est devenu opaque derrière la tasse : on peut changer de page. */
+export const DIVE_COVERED_MS = 800;
+/** Agrandissement maximal de la scène : au-delà, certains navigateurs (Firefox) saccadent. */
+const MAX_ZOOM = 4;
 
 /**
- * Plongée dans la tasse : une crème texturée est posée exactement sur la surface du
- * liquide, puis toute la scène (tasse comprise) grossit vers elle jusqu'à ce qu'elle
- * remplisse l'écran. La crème reste toujours dans la tasse, comme une vraie caméra.
+ * Plongée vers la tasse : la caméra s'avance jusqu'à ce que la tasse remplisse l'écran,
+ * puis continue de s'approcher sans jamais s'arrêter. Derrière, le fond s'assombrit
+ * jusqu'à une couleur café unie (classe `litha-diving`), qui cache la page d'origine.
+ * Aucune image plein écran fixe : seule la tasse, toujours en mouvement.
  */
 export function diveIntoCup(root: HTMLElement, dive: NonNullable<ServeScene['dive']>): void {
   const doc = root.ownerDocument;
   const win = doc.defaultView ?? window;
   const layer = root.querySelector<HTMLElement>('.litha-serve');
   if (!layer) return;
-  const { x, y, rx, ry } = dive;
-  // Zoom final : la partie opaque de l'ellipse couvre l'écran, coins compris.
-  const coverX = Math.max(x, win.innerWidth - x);
-  const coverY = Math.max(y, win.innerHeight - y);
-  const zoom = Math.hypot(coverX / rx, coverY / ry) / OPAQUE;
+  const { x, y, rx } = dive;
+  // La surface du liquide s'étend sur 90 % de la largeur de l'écran, dans la limite de MAX_ZOOM.
+  const zoom = Math.max(1.5, Math.min(MAX_ZOOM, (win.innerWidth * 0.9) / (rx * 2)));
 
-  const liquid = doc.createElement('div');
-  liquid.className = 'litha-dive';
-  liquid.style.left = `${x - rx}px`;
-  liquid.style.top = `${y - ry}px`;
-  liquid.style.width = `${rx * 2}px`;
-  liquid.style.height = `${ry * 2}px`;
-  layer.appendChild(liquid);
   root.classList.add('litha-diving');
   // Le message s'efface tout de suite (son délai d'apparition ne doit pas retarder sa disparition).
   const message = root.querySelector<HTMLElement>('.litha-served-message');
   if (message) message.style.transitionDelay = '0s';
 
-  // Voile de crème plein écran, non zoomé, placé sous la scène : invisible tant que la crème
-  // zoomée couvre l'écran, il garantit que la page d'origine est cachée au moment du
-  // changement, même si le navigateur n'affiche pas un calque aussi agrandi (Firefox).
-  const veil = doc.createElement('div');
-  veil.className = 'litha-dive litha-veil';
-  root.insertBefore(veil, layer);
-  veil.animate([{ opacity: 0 }, { opacity: 1 }], {
-    duration: DIVE_MS * 0.15,
-    delay: DIVE_MS * (DIVE_COVERED - 0.15),
-    easing: 'ease-in',
-    fill: 'both',
-  });
-
-  // La crème texturée prend le relais une fois la caméra proche : on voit encore le cœur au début.
-  liquid.animate([{ opacity: 0 }, { opacity: 1 }], {
-    duration: DIVE_MS * 0.25,
-    delay: DIVE_MS * 0.22,
-    easing: 'ease-in-out',
-    fill: 'both',
-  });
-  // Étapes en progression géométrique : la vitesse de zoom paraît constante. La crème
-  // remplit l'écran à DIVE_COVERED, puis la caméra continue de descendre doucement.
   layer.style.transformOrigin = `${x}px ${y}px`;
+  // Approche, puis la caméra continue de s'avancer en ralentissant pendant l'attente de la
+  // nouvelle page et tout le fondu : un seul mouvement continu, jamais d'image arrêtée.
   layer.animate(
     [
-      { transform: 'none', easing: 'ease-in' },
-      { transform: `scale(${zoom ** 0.15})`, offset: 0.2 },
-      { transform: `scale(${zoom ** 0.5})`, offset: 0.38 },
-      { transform: `scale(${zoom})`, offset: DIVE_COVERED },
-      { transform: `scale(${zoom * 1.2})` },
+      { transform: 'none', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { transform: `scale(${zoom})`, offset: 0.4, easing: 'cubic-bezier(.2,.5,.45,1)' },
+      { transform: `scale(${zoom * 1.5})` },
     ],
-    { duration: DIVE_MS, fill: 'forwards' },
+    { duration: DIVE_MS / 0.4, fill: 'forwards' },
   );
 }
 
