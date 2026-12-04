@@ -6,7 +6,7 @@ import { dessinerSpriteEnnemi, type ImagesEnnemis } from './sprites-ennemis';
 export const vieMax = 20;
 
 const armes = {
-  standard: { nom: 'Blaster', delai: 0.18, vitesse: 420, angles: [0], duree: 2, couleur: '#ecffff' },
+  standard: { nom: 'Glock 17', delai: 0.18, vitesse: 420, angles: [0], duree: 2, couleur: '#f6d590' },
   pompe: { nom: 'Fusil à pompe', delai: 0.64, vitesse: 380, angles: [-0.30, -0.15, 0, 0.15, 0.30], duree: 0.48, couleur: '#ffb36b' },
   laser: { nom: 'Railgun', delai: 0.13 },
   epee: { nom: 'Épée de mémoire', delai: 0.36 },
@@ -17,12 +17,13 @@ type ArmeAuSol = Exclude<Arme, 'standard'>;
 export const armesAuSol: readonly ArmeAuSol[] = ['pompe', 'laser', 'epee'];
 
 export const spritesArmes = {
+  standard: { url: '/glock-17.png', x: 150, y: 93, largeur: 1272, hauteur: 861 },
   pompe: { url: '/shotgun.jpeg', x: 84, y: 285, largeur: 1254, hauteur: 222 },
   laser: { url: '/railgun-transparent.png', x: 210, y: 4, largeur: 1360, hauteur: 924 },
   epee: { url: '/epee-memoire.png', x: 30, y: 35, largeur: 2111, hauteur: 653 },
-} satisfies Record<ArmeAuSol, { url: string; x: number; y: number; largeur: number; hauteur: number }>;
+} satisfies Record<Arme, { url: string; x: number; y: number; largeur: number; hauteur: number }>;
 
-export type ImagesArmes = Partial<Record<ArmeAuSol, HTMLImageElement>>;
+export type ImagesArmes = Partial<Record<Arme, HTMLImageElement>>;
 
 export function nomArme(arme: Arme) {
   return armes[arme].nom;
@@ -46,6 +47,7 @@ type Projectile = {
   degats: number;
   expireA: number;
   couleur: string;
+  balle?: true;
   vague?: { direction: number; cibles: Set<Mob | Boss> };
 };
 
@@ -213,7 +215,8 @@ export function tirerJoueur(
     const projectile = armes[combat.arme];
     const couleur = degats > 1 ? '#ffda3d' : projectile.couleur;
     for (const angle of projectile.angles) {
-      ajouterProjectile(combat, 'joueur', x, y, direction + angle, projectile.vitesse, degats, projectile.duree, couleur);
+      const tir = ajouterProjectile(combat, 'joueur', x, y, direction + angle, projectile.vitesse, degats, projectile.duree, couleur);
+      if (combat.arme === 'standard') tir.balle = true;
     }
   }
   combat.prochainTirJoueur = combat.temps + arme.delai / cadence;
@@ -464,7 +467,7 @@ function dessinerEclair(contexte: CanvasRenderingContext2D, eclair: Eclair, temp
 let contourPompe: Path2D | undefined;
 
 export function dessinerSpriteArme(
-  contexte: CanvasRenderingContext2D, arme: ArmeAuSol, image: HTMLImageElement | undefined,
+  contexte: CanvasRenderingContext2D, arme: Arme, image: HTMLImageElement | undefined,
   x: number, y: number, largeurMax: number, hauteurMax: number,
 ) {
   if (!image?.complete || !image.naturalWidth) return;
@@ -527,15 +530,7 @@ export function dessinerCombat(
     contexte.beginPath();
     contexte.ellipse(x, y + hauteurRamassage / 2 - 3, 32, 5, 0, 0, Math.PI * 2);
     contexte.stroke();
-    if (arme === 'standard') {
-      contexte.fillStyle = '#9dc8db';
-      contexte.fillRect(x - 15, y - 6, 33, 7);
-      contexte.fillRect(x - 11, y, 7, 11);
-      contexte.fillStyle = '#e2fdff';
-      contexte.fillRect(x + 4, y - 4, 9, 3);
-    } else {
-      dessinerSpriteArme(contexte, arme, images[arme], x, y, largeurRamassage, hauteurRamassage);
-    }
+    dessinerSpriteArme(contexte, arme, images[arme], x, y, largeurRamassage, hauteurRamassage);
     contexte.fillStyle = '#edf7fc';
     contexte.font = '12px system-ui, sans-serif';
     contexte.textAlign = 'center';
@@ -577,9 +572,33 @@ export function dessinerCombat(
       contexte.arc(tir.x, tir.y, rayonVague, tir.vague.direction - 1.2, tir.vague.direction + 1.2);
       contexte.stroke();
       contexte.restore();
+    } else if (tir.balle) {
+      contexte.save();
+      contexte.translate(tir.x, tir.y);
+      contexte.rotate(Math.atan2(tir.vitesseY, tir.vitesseX));
+      contexte.fillStyle = '#a96936';
+      contexte.fillRect(-6, -2.5, 6, 5);
+      contexte.fillStyle = tir.couleur;
+      contexte.beginPath();
+      contexte.moveTo(-2, -2.5);
+      contexte.lineTo(3, -2.5);
+      contexte.quadraticCurveTo(8, 0, 3, 2.5);
+      contexte.lineTo(-2, 2.5);
+      contexte.fill();
+      contexte.fillStyle = '#fff6db';
+      contexte.fillRect(-1, -2, 4, 1);
+      contexte.restore();
     } else {
       contexte.fillStyle = tir.couleur;
-      contexte.fillRect(tir.x - rayonTir, tir.y - rayonTir, rayonTir * 2, rayonTir * 2);
+      contexte.beginPath();
+      contexte.arc(tir.x, tir.y, tir.camp === 'mob' ? rayonTir : 3.5, 0, Math.PI * 2);
+      contexte.fill();
+      if (tir.camp === 'mob') {
+        contexte.fillStyle = '#ffe4bb';
+        contexte.beginPath();
+        contexte.arc(tir.x, tir.y, 1.5, 0, Math.PI * 2);
+        contexte.fill();
+      }
     }
   }
 }
