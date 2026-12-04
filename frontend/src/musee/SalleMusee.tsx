@@ -42,8 +42,8 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
       </ul>
 
       <nav className="salle__nav" aria-label="Changer de salle">
-        {precedente ? <Link to={precedente.chemin}>← {precedente.titre}</Link> : <span />}
-        {suivante ? <Link to={suivante.chemin}>{suivante.titre} →</Link> : <span />}
+        {precedente ? <Link data-pingu-interact="" to={precedente.chemin}>← {precedente.titre}</Link> : <span />}
+        {suivante ? <Link data-pingu-interact="" to={suivante.chemin}>{suivante.titre} →</Link> : <span />}
       </nav>
 
       {isPinguPlaying && <PinguGame mapRef={roomRef} jumpHeightRatio={0.48} onExit={() => setPinguPlaying(false)} />}

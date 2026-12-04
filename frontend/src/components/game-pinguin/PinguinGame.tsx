@@ -5,10 +5,11 @@ import usePinguPlatformer from './usePinguPlatformer';
 type PinguGameProps = {
   mapRef: RefObject<HTMLElement | null>;
   jumpHeightRatio?: number;
+  foreground?: boolean;
   onExit: () => void;
 };
 
-export default function PinguGame({ mapRef, jumpHeightRatio, onExit }: PinguGameProps) {
+export default function PinguGame({ mapRef, jumpHeightRatio, foreground = false, onExit }: PinguGameProps) {
   const arenaRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLSpanElement>(null);
   usePinguPlatformer({ arenaRef, playerRef, mapRef, jumpHeightRatio });
@@ -22,9 +23,9 @@ export default function PinguGame({ mapRef, jumpHeightRatio, onExit }: PinguGame
   }, [onExit]);
 
   return (
-    <div ref={arenaRef} tabIndex={-1} aria-label="Zone de jeu de Pingu" className="pointer-events-none absolute inset-0 z-0 outline-none">
+    <div ref={arenaRef} tabIndex={-1} aria-label="Zone de jeu de Pingu" className={`pointer-events-none absolute inset-0 outline-none ${foreground ? 'z-20' : 'z-0'}`}>
       <PinguSprite ref={playerRef} className="absolute top-0 left-0 z-20 h-16 w-12 will-change-transform drop-shadow-lg" />
-      <p className="sr-only">Flèches gauche et droite pour avancer, flèche haut pour sauter. Échap pour cacher Pingu.</p>
+      <p className="sr-only">Flèches gauche et droite ou Q et D pour avancer, flèche haut ou Z pour sauter, flèche bas ou S pour descendre, espace pour interagir avec un élément proche. Échap pour cacher Pingu.</p>
     </div>
   );
 }

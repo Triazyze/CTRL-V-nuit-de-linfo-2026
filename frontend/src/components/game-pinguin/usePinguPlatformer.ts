@@ -15,6 +15,7 @@ const PLAYER_HEIGHT = 64;
 const SPEED = 260;
 const GRAVITY = 1450;
 const MIN_JUMP_SPEED = 680;
+const INTERACTION_DISTANCE = 90;
 
 function rampHeight(ramp: Ramp, x: number) {
   return ramp.y1 + (x - ramp.x1) * (ramp.y2 - ramp.y1) / (ramp.x2 - ramp.x1);
@@ -48,6 +49,8 @@ export default function usePinguPlatformer({
     let ramps: Ramp[] = [];
     let floor: Surface | undefined;
     let jumpSpeed = MIN_JUMP_SPEED;
+    let dropThroughUntil = 0;
+    let dropTop: number | null = null;
     let animationFrame = 0;
     let lastTime = performance.now();
 
@@ -60,16 +63,24 @@ export default function usePinguPlatformer({
 
       surfaces = surfaceElements.flatMap((element): Surface[] => {
         const rect = element.getBoundingClientRect();
+        if (!rect.width || (!rect.height && !(element instanceof SVGLineElement))) return [];
         const edge = element.getAttribute('data-pingu-surface');
+        const lineMatrix = element instanceof SVGLineElement ? element.getScreenCTM() : null;
+        const lineStart = lineMatrix && element instanceof SVGLineElement
+          ? new DOMPoint(element.x1.baseVal.value, element.y1.baseVal.value).matrixTransform(lineMatrix)
+          : null;
+        const lineEnd = lineMatrix && element instanceof SVGLineElement
+          ? new DOMPoint(element.x2.baseVal.value, element.y2.baseVal.value).matrixTransform(lineMatrix)
+          : null;
         const horizontalBounds = {
-          left: rect.left - bounds.left,
-          right: rect.right - bounds.left,
+          left: (lineStart && lineEnd ? Math.min(lineStart.x, lineEnd.x) : rect.left) - bounds.left,
+          right: (lineStart && lineEnd ? Math.max(lineStart.x, lineEnd.x) : rect.right) - bounds.left,
           isFloor: element.hasAttribute('data-pingu-floor'),
         };
         return (edge === 'both' ? ['top', 'bottom'] : [edge]).map((side) => ({
           ...horizontalBounds,
           edge: side as Surface['edge'],
-          top: (side === 'bottom' ? rect.bottom : rect.top) - bounds.top,
+          top: (lineStart && lineEnd ? (lineStart.y + lineEnd.y) / 2 : side === 'bottom' ? rect.bottom : rect.top) - bounds.top,
         }));
       });
       floor = surfaces.find((surface) => surface.isFloor);
@@ -98,21 +109,64 @@ export default function usePinguPlatformer({
       }
     }
 
+    function interact() {
+      const bounds = arena!.getBoundingClientRect();
+      const centerX = bounds.left + player.x + PLAYER_WIDTH / 2;
+      const centerY = bounds.top + player.y + PLAYER_HEIGHT / 2;
+      let closest: HTMLElement | null = null;
+      let closestDistance = INTERACTION_DISTANCE;
+
+      for (const element of map!.querySelectorAll<HTMLElement>('[data-pingu-interact]')) {
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height || element.getAttribute('aria-disabled') === 'true') continue;
+        const dx = Math.max(rect.left - centerX, 0, centerX - rect.right);
+        const dy = Math.max(rect.top - centerY, 0, centerY - rect.bottom);
+        const distance = Math.hypot(dx, dy);
+        if (distance < closestDistance) {
+          closest = element;
+          closestDistance = distance;
+        }
+      }
+
+      closest?.click();
+    }
+
     function onKeyDown(event: KeyboardEvent) {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(event.key)) return;
+      const key = event.key.toLowerCase();
+      const isSpace = event.code === 'Space' || key === ' ';
+      if (!['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'q', 'd', 'z', 's'].includes(key) && !isSpace) return;
       if (document.querySelector('dialog[open]')) return;
       if (event.target instanceof HTMLElement && event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
-      keys.add(event.key);
-      if (event.key === 'ArrowUp' && !event.repeat && player.grounded) {
+      if (isSpace) {
+        if (!event.repeat) interact();
+        return;
+      }
+      keys.add(key);
+      if ((key === 'arrowup' || key === 'z') && !event.repeat && player.grounded) {
         player.vy = -jumpSpeed;
         player.grounded = false;
         player.ramp = null;
       }
+      if ((key === 'arrowdown' || key === 's') && !event.repeat && player.grounded) {
+        const feet = player.y + PLAYER_HEIGHT;
+        const support = surfaces.find((surface) => surface.edge === 'top'
+          && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
+          && Math.abs(surface.top - feet) <= 5);
+        if (support?.isFloor) return;
+        if (support || player.ramp !== null) {
+          dropTop = support?.top ?? null;
+          dropThroughUntil = performance.now() + 350;
+          player.y += 6;
+          player.vy = 40;
+          player.grounded = false;
+          player.ramp = null;
+        }
+      }
     }
 
     function onKeyUp(event: KeyboardEvent) {
-      keys.delete(event.key);
+      keys.delete(event.key.toLowerCase());
     }
 
     function onBlur() {
@@ -123,7 +177,7 @@ export default function usePinguPlatformer({
       const dt = Math.min((time - lastTime) / 1000, .033);
       lastTime = time;
       if (document.querySelector('dialog[open]')) keys.clear();
-      const direction = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
+      const direction = Number(keys.has('arrowright') || keys.has('d')) - Number(keys.has('arrowleft') || keys.has('q'));
       if (direction) player.facing = direction;
 
       const leftEdge = floor?.left ?? 0;
@@ -138,7 +192,7 @@ export default function usePinguPlatformer({
       let nextRamp: number | null = null;
 
       const activeRamp = player.ramp !== null ? ramps[player.ramp] : undefined;
-      if (activeRamp && onRamp(activeRamp, footX)) {
+      if (activeRamp && time >= dropThroughUntil && onRamp(activeRamp, footX)) {
         const rampY = rampHeight(activeRamp, footX);
         const upperEnd = Math.min(activeRamp.y1, activeRamp.y2);
         const upperEdge = surfaces.find((surface) => surface.edge === 'top'
@@ -157,6 +211,7 @@ export default function usePinguPlatformer({
 
         for (const surface of surfaces) {
           if (player.x + PLAYER_WIDTH <= surface.left || player.x >= surface.right) continue;
+          if (time < dropThroughUntil && dropTop !== null && Math.abs(surface.top - dropTop) <= 8) continue;
           if (player.vy >= 0 && previousFeet <= surface.top + 2 && nextY + PLAYER_HEIGHT >= surface.top) {
             nextY = Math.min(nextY, surface.top - PLAYER_HEIGHT);
             grounded = true;
@@ -164,6 +219,7 @@ export default function usePinguPlatformer({
         }
 
         ramps.forEach((ramp, index) => {
+          if (time < dropThroughUntil) return;
           if (!onRamp(ramp, footX)) return;
           const rampY = rampHeight(ramp, footX);
           // Une fois sur le bord supérieur d'une salle, Pingu peut le longer sans redescendre sur la diagonale.
