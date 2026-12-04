@@ -237,6 +237,7 @@
   color: #d7e5ff;
 }
 
+.renfort-jeu,
 .fin-jeu {
   position: absolute;
   inset: 0;
@@ -251,6 +252,53 @@
 
 .fin-jeu p {
   margin: 0;
+}
+
+.renfort-jeu {
+  z-index: 1;
+  padding: clamp(6px, 2vw, 18px);
+  text-align: center;
+}
+
+.renfort-jeu__panneau {
+  width: min(440px, 100%);
+}
+
+.renfort-jeu h2 {
+  margin: 0 0 12px;
+  color: #fff1a1;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+}
+
+.renfort-jeu__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.renfort-jeu__options button {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid #70f1ce;
+  border-radius: 6px;
+  background: #243b79;
+  color: #edf7fc;
+  font-size: clamp(0.7rem, 1.7vw, 1rem);
+  cursor: pointer;
+}
+
+.renfort-jeu__options strong {
+  color: #70f1ce;
+}
+
+.renfort-jeu__options button:hover,
+.renfort-jeu__options button:focus-visible {
+  background: #3959a6;
+  outline: 2px solid #fff1a1;
+  outline-offset: -2px;
 }
 
 .fin-jeu button {

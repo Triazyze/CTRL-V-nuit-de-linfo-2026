@@ -1,9 +1,9 @@
 import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
 import {
-  avancerCombat, armesAuSol, creerCombat, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
+  appliquerRenfortBoss, avancerCombat, armesAuSol, creerCombat, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
   nomArme, preparerSalleCombat, ramassageProche, salleTerminee, spritesArmes, tirerJoueur, vieMax,
-  type Arme, type ImagesArmes,
+  type Arme, type ImagesArmes, type RenfortBoss,
 } from './combat';
 import { chargerSpritesEnnemis } from './sprites-ennemis';
 import { typesBoss, type Boss, type TypeBoss } from './boss';
@@ -17,7 +17,6 @@ const reponseMouvement = 45;
 const dureeEffet = 6000;
 const ouverture = 112;
 const epaisseur = 24;
-const margePorte = 32;
 const limiteDroite = largeur - tailleJoueur;
 const limiteBasse = hauteur - tailleJoueur;
 const centreX = limiteDroite / 2;
@@ -26,6 +25,12 @@ const centreY = limiteBasse / 2;
 const murs = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] as const;
 const couleursPortes = ['#ed7398', '#63b4ff', '#fcaf61', '#b69cff'];
 const commandes = new Set<string>([...murs, 'z', 'q', 's', 'd']);
+const formatVie = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+const renfortsBoss: { type: RenfortBoss; nom: string; valeur: string }[] = [
+  { type: 'degats', nom: 'Dégâts', valeur: '+10 %' },
+  { type: 'cadence', nom: 'Cadence de tir', valeur: '+30 %' },
+  { type: 'vie', nom: 'Vie maximale', valeur: '+3 PV' },
+];
 
 type Effet = {
   nom: string;
@@ -78,7 +83,7 @@ function genererPortes(): Porte[] {
     const [couleur] = couleursDisponibles.splice(tirerIndice(couleursDisponibles.length), 1);
     const horizontale = mur === 'ArrowUp' || mur === 'ArrowDown';
     const longueurMur = horizontale ? largeur : hauteur;
-    const position = margePorte + tirerIndice(longueurMur - ouverture - 2 * margePorte + 1);
+    const position = (longueurMur - ouverture) / 2;
 
     if (horizontale) {
       const y = mur === 'ArrowUp' ? 0 : hauteur - epaisseur;
@@ -141,9 +146,13 @@ function dessinerPorte(contexte: CanvasRenderingContext2D, porte: Porte, progres
 export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const vignetteRef = useRef<HTMLCanvasElement>(null);
+  const choisirRenfortRef = useRef<((renfort: RenfortBoss) => void) | null>(null);
+  const premierRenfortRef = useRef<HTMLButtonElement>(null);
   const [partie, setPartie] = useState(0);
   const [decor, setDecor] = useState(0);
   const [vie, setVie] = useState(vieMax);
+  const [vieMaxJoueur, setVieMaxJoueur] = useState(vieMax);
+  const [choixRenfort, setChoixRenfort] = useState(false);
   const [portesOuvertes, setPortesOuvertes] = useState(false);
   const [arme, setArme] = useState<Arme>('standard');
   const [armeProche, setArmeProche] = useState<Arme | null>(null);
@@ -151,6 +160,10 @@ export default function MiniJeu() {
   const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'type' | 'vie' | 'phase'> | null>(null);
   const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number; numero: number } | null>(null);
   const [subitDegats, setSubitDegats] = useState(false);
+
+  useEffect(() => {
+    if (choixRenfort) premierRenfortRef.current?.focus();
+  }, [choixRenfort]);
 
   useEffect(() => {
     const prochainDecor = new Image();
@@ -206,6 +219,7 @@ export default function MiniJeu() {
     let visee: { id: number; x: number; y: number } | undefined;
     let dernierTempsVague = 0;
     let derniereArmeProche: Arme | null = null;
+    let pauseRenfort: number | undefined;
 
     function activerEffet(effet: Effet) {
       window.clearInterval(minuterie);
@@ -215,7 +229,7 @@ export default function MiniJeu() {
       finEffet = Date.now() + dureeEffet;
 
       function afficherTempsRestant() {
-        const secondes = Math.ceil((finEffet - Date.now()) / 1000);
+        const secondes = Math.ceil((finEffet - (pauseRenfort ?? Date.now())) / 1000);
 
         if (secondes <= 0) {
           window.clearInterval(minuterie);
@@ -310,7 +324,7 @@ export default function MiniJeu() {
 
     function appuyer(event: KeyboardEvent) {
       const touche = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (!combat.vie) return;
+      if (!combat.vie || pauseRenfort !== undefined) return;
 
       if (touche === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
@@ -356,7 +370,7 @@ export default function MiniJeu() {
     }
 
     function vagueEpee(event: MouseEvent) {
-      if (event.button !== 2 || combat.arme !== 'epee') return;
+      if (event.button !== 2 || combat.arme !== 'epee' || pauseRenfort !== undefined) return;
 
       const cible = positionPointeur(event);
       const degats = Date.now() < finEffet ? effetActif?.degats : undefined;
@@ -379,7 +393,7 @@ export default function MiniJeu() {
     }
 
     function commencerTir(event: PointerEvent) {
-      if (event.button !== 0 || !combat.vie || visee) return;
+      if (event.button !== 0 || !combat.vie || visee || pauseRenfort !== undefined) return;
 
       (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
       visee = { id: event.pointerId, x: 0, y: 0 };
@@ -420,7 +434,7 @@ export default function MiniJeu() {
         ouverturePortes = 0;
         setPortesOuvertes(false);
         const typeBoss = salle === prochainBoss.salle ? prochainBoss.type : undefined;
-        preparerSalleCombat(combat, typeBoss);
+        preparerSalleCombat(combat, typeBoss, salle);
 
         if (typeBoss) {
           trancheBoss += 1;
@@ -455,6 +469,9 @@ export default function MiniJeu() {
       if (combat.boss?.vie !== vieBossAvant || combat.boss?.phase !== phaseBossAvant) afficherBoss();
       if (vieBossAvant !== undefined && !combat.boss && combat.vie > 0) {
         setDecor((courant) => (courant + 1) % decorsCombat.length);
+        pauseRenfort = Date.now();
+        arreter();
+        setChoixRenfort(true);
       }
 
       const tempsVague = combat.arme === 'epee' ? Math.max(0, Math.ceil(combat.prochaineVague - combat.temps)) : 0;
@@ -477,12 +494,25 @@ export default function MiniJeu() {
 
       dessiner();
       if (combat.vie > 0) {
-        image = window.requestAnimationFrame(avancer);
+        if (pauseRenfort === undefined) image = window.requestAnimationFrame(avancer);
       } else {
         window.clearInterval(minuterie);
         setEffetAffiche(null);
       }
     }
+
+    choisirRenfortRef.current = (renfort) => {
+      if (pauseRenfort === undefined) return;
+
+      appliquerRenfortBoss(combat, renfort);
+      if (finEffet > pauseRenfort) finEffet += Date.now() - pauseRenfort;
+      pauseRenfort = undefined;
+      setVie(combat.vie);
+      setVieMaxJoueur(combat.vieMax);
+      setChoixRenfort(false);
+      derniereImage = performance.now();
+      image = window.requestAnimationFrame(avancer);
+    };
 
     canvas.addEventListener('pointerdown', commencerTir);
     canvas.addEventListener('mousedown', vagueEpee);
@@ -495,6 +525,7 @@ export default function MiniJeu() {
     image = window.requestAnimationFrame(avancer);
 
     return () => {
+      choisirRenfortRef.current = null;
       window.cancelAnimationFrame(image);
       canvas.removeEventListener('pointerdown', commencerTir);
       canvas.removeEventListener('mousedown', vagueEpee);
@@ -513,6 +544,8 @@ export default function MiniJeu() {
 
   function rejouer() {
     setVie(vieMax);
+    setVieMaxJoueur(vieMax);
+    setChoixRenfort(false);
     setDecor(0);
     setSubitDegats(false);
     setPortesOuvertes(false);
@@ -536,7 +569,7 @@ export default function MiniJeu() {
           <header className="entete-jeu">
             <h1 id="titre-jeu">Mémoire 2046</h1>
             <div className="infos-jeu">
-              <span className="vie-jeu">Vie {vie}/{vieMax}</span>
+              <span className="vie-jeu">Vie {formatVie.format(vie)}/{vieMaxJoueur}</span>
               <span className="arme-jeu" role="status">
                 <canvas ref={vignetteRef} width={128} height={70} aria-hidden="true" />
                 {nomArme(arme)}
@@ -596,6 +629,26 @@ export default function MiniJeu() {
                 <progress max={profilBoss.vieMax} value={bossAffiche.vie} aria-label="Vie du boss" />
               </div>
             )}
+            {choixRenfort && (
+              <div className="renfort-jeu" role="region" aria-labelledby="titre-renfort">
+                <div className="renfort-jeu__panneau">
+                  <h2 id="titre-renfort">Choisis un renfort</h2>
+                  <div className="renfort-jeu__options">
+                    {renfortsBoss.map(({ type, nom, valeur }, index) => (
+                      <button
+                        key={type}
+                        ref={index === 0 ? premierRenfortRef : undefined}
+                        type="button"
+                        onClick={() => choisirRenfortRef.current?.(type)}
+                      >
+                        <strong>{valeur}</strong>
+                        <span>{nom}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             {vie === 0 && (
               <div className="fin-jeu">
                 <p>Partie terminée</p>
@@ -606,7 +659,7 @@ export default function MiniJeu() {
         </div>
       </div>
       <p className="commandes-jeu">
-        ZQSD ou flèches pour bouger · {arme === 'epee' ? 'Clic gauche pour frapper · Clic droit pour la vague' : 'Maintiens le clic pour tirer'}
+        ZQSD ou flèches pour bouger · {arme === 'epee' ? 'Clic gauche pour frapper et parer les tirs lourds · Clic droit pour la vague' : 'Maintiens le clic pour tirer'}
         {' · F près d’une arme pour l’échanger'}
       </p>
     </section>
