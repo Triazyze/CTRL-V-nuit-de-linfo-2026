@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(curl -s -o /dev/null -w \"theme.css: %{http_code}\\\\n\" http://localhost:5173/src/epoques/2041-2046/theme.css)",
+      "Bash(curl -s http://localhost:5173/src/epoques/2041-2046/theme.css)",
+      "Bash(docker compose *)",
+      "Bash(git pull *)",
+      "Bash(git fetch *)",
+      "Bash(git checkout *)",
+      "Bash(git merge *)",
+      "Bash(cd /Users/macbookdecyril/Documents/CTRL-V-nuit-de-linfo-2026/frontend/public && mv \"toilette organique.jpeg\" toilette-organique.jpeg && mv eplucheur-*-viande.jpeg eplucheur-a-viande.jpeg && ls)"
+    ],
+    "additionalDirectories": [
+      "/Users/macbookdecyril/Documents/CTRL-V-nuit-de-linfo-2026"
+    ]
+  }
+}
