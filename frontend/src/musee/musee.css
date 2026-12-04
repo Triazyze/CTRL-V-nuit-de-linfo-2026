@@ -84,9 +84,25 @@
 }
 
 @media (max-width: 600px) {
+  .salle {
+    padding: 1.25rem 0.75rem;
+    gap: 1rem;
+  }
+
   .salle__mur {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
+
+  .salle__nav {
+    align-items: flex-start;
+  }
+
+  .salle__nav a {
+    max-width: 48%;
+    overflow-wrap: anywhere;
+  }
+
 }
 
 .salle__nav {
@@ -102,8 +118,9 @@
 /* ---------- Pop-up ---------- */
 
 .fiche {
-  max-width: min(700px, 92vw);
-  max-height: 90vh;
+  width: min(700px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: 90dvh;
   padding: 0;
   border: 2px solid var(--musee-accent);
   border-radius: 8px;
@@ -118,7 +135,10 @@
 
 .fiche__contenu {
   position: relative;
-  padding: 2rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  box-sizing: border-box;
+  max-height: calc(90dvh - 4px);
+  overflow-y: auto;
 }
 
 .fiche__fermer {

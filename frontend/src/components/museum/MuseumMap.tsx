@@ -87,12 +87,12 @@ export default function MuseumMap() {
     </div>
 
     {/* Première statue à gauche (déplaçable) */}
-      <div className={`absolute left-[6%] bottom-[12%] z-20 transition-opacity duration-300 ${brokenBricks.has('statue-left') ? 'pointer-events-none opacity-0' : ''}`} style={{ transform: 'translateX(-184px) translateY(96px) scale(0.4)' }}>
+      <div className={`museum-statue-left absolute z-20 transition-opacity duration-300 ${brokenBricks.has('statue-left') ? 'pointer-events-none opacity-0' : ''}`}>
         <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" casseBrique="statue-left" />
       </div>
 
       {/* Deuxième statue à droite (statique, en dur, inversée) */}
-      <div className={`absolute right-[6%] bottom-[12%] z-20 transition-opacity duration-300 ${brokenBricks.has('statue-right') ? 'pointer-events-none opacity-0' : ''}`} style={{ transform: 'scaleX(-1) translateX(-170px) translateY(78px) scale(0.4)'}}>
+      <div className={`museum-statue-right absolute z-20 transition-opacity duration-300 ${brokenBricks.has('statue-right') ? 'pointer-events-none opacity-0' : ''}`}>
         <img 
           src="/Bug/statue.png" 
           alt="Statue fixe" 
@@ -101,11 +101,7 @@ export default function MuseumMap() {
         />
       </div>
 
-      <p className="pointer-events-none absolute inset-x-4 top-[8%] z-10 m-0 text-center font-display text-xl font-black tracking-[.04em] text-nuit-cream drop-shadow-[0_0_16px_#ffcc6a] lg:hidden">
-        4 inventions · 4 époques
-      </p>
-
-      <div inert={casseSiteActive} className="pointer-events-none absolute inset-x-[5%] top-[35%] z-10 grid h-[47%] grid-cols-2 gap-x-4 gap-y-7 lg:inset-x-[7%] lg:top-[28%] lg:h-[43%] lg:grid-cols-[1fr_1fr_1.42fr_1fr_1fr] lg:gap-x-[2.4%] lg:gap-y-0">
+      <div inert={casseSiteActive} className="pointer-events-none absolute inset-x-[5%] top-[42%] z-10 grid h-[48%] grid-cols-2 gap-x-4 gap-y-7 lg:inset-x-[7%] lg:top-[28%] lg:h-[43%] lg:grid-cols-[1fr_1fr_1.42fr_1fr_1fr] lg:gap-x-[2.4%] lg:gap-y-0">
         {galleries.map((gallery, index) => (
           <div key={gallery.path} className={`relative min-h-0 ${index === 2 ? "lg:col-start-4" : ""}`}>
             <Link
@@ -134,7 +130,7 @@ export default function MuseumMap() {
         ))}
       </div>
 
-      <div className="pointer-events-none absolute left-1/2 top-[25%] z-30 box-border flex h-[9%] w-[76%] -translate-x-1/2 flex-col items-center px-2 pt-2 lg:top-[33%] lg:h-[27%] lg:w-[23%]">
+      <div className="pointer-events-none absolute left-1/2 top-[15%] z-30 box-border flex h-[12%] w-[76%] -translate-x-1/2 flex-col items-center px-2 pt-2 lg:top-[33%] lg:h-[27%] lg:w-[23%]">
         <div
           aria-hidden="true"
           className={`absolute inset-0 rounded-[50%_50%_12px_12px] border-2 border-nuit-yellow/90 bg-[#071b66]/90 shadow-[inset_0_0_20px_#225bea,0_0_22px_#ffda47] transition-all duration-500 lg:rounded-[45%_45%_14px_14px] ${brokenBricks.has('gallery') ? 'scale-75 opacity-0' : ''}`}
@@ -146,7 +142,7 @@ export default function MuseumMap() {
           data-casse-shape="rounded"
           data-pingu-interact=""
           data-pingu-surface="top"
-          className={`pointer-events-auto absolute bottom-full left-1/2 z-10 box-border flex h-14 w-[62%] min-w-32 -translate-x-1/2 -translate-y-26 items-center justify-center gap-2 whitespace-nowrap border-2 border-nuit-yellow bg-[linear-gradient(180deg,#244ba8,#10256e_75%)] px-4 pt-4 font-display text-sm font-black text-nuit-cream no-underline shadow-[inset_0_4px_14px_#70a6ff70,0_0_15px_#ffda4780] [border-radius:50%_50%_0_0_/_100%_100%_0_0] transition-all hover:border-nuit-cream hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-20 lg:w-[68%] lg:text-[clamp(1rem,1.3vw,1.35rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
+          className={`pointer-events-auto absolute bottom-full left-1/2 z-10 box-border flex h-14 w-[62%] min-w-32 -translate-x-1/2 items-center justify-center gap-2 whitespace-nowrap border-2 border-nuit-yellow bg-[linear-gradient(180deg,#244ba8,#10256e_75%)] px-4 pt-4 font-display text-sm font-black text-nuit-cream no-underline shadow-[inset_0_4px_14px_#70a6ff70,0_0_15px_#ffda4780] [border-radius:50%_50%_0_0_/_100%_100%_0_0] transition-all hover:border-nuit-cream hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-20 lg:w-[68%] lg:-translate-y-26 lg:text-[clamp(1rem,1.3vw,1.35rem)] ${brokenBricks.has('laser') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
         >
           <span aria-hidden="true">✧</span> Jeu laser <span aria-hidden="true">↗</span>
         </Link>
@@ -157,7 +153,7 @@ export default function MuseumMap() {
 
       <div data-casse-brique="orb-base" data-casse-shape="rounded" aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-[79%] z-7 hidden h-[12%] w-[17%] -translate-x-1/2 rounded-[50%] border-2 border-nuit-yellow/80 bg-[#102c86]/75 shadow-[0_0_24px_#ffda47,inset_0_0_25px_#204bec] transition-all lg:block ${brokenBricks.has('orb-base') ? 'scale-50 opacity-0' : ''}`} />
       <div data-casse-brique="orb-stand" data-casse-shape="rounded" data-pingu-surface="top" aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-[74%] z-8 hidden h-[6%] w-[9%] -translate-x-1/2 rounded-t-full border-t-4 border-nuit-cream bg-[#214bc1] shadow-[0_0_25px_#49dfff] transition-all lg:block ${brokenBricks.has('orb-stand') ? 'scale-50 opacity-0' : ''}`} />
-      <div className={`museum-orb group pointer-events-none absolute left-1/2 top-[13%] z-31 aspect-square h-[4%] -translate-x-1/2 lg:top-[63%] lg:z-9 lg:h-[12%] ${casseSiteActive ? 'invisible' : ''}`}>
+      <div className={`museum-orb group pointer-events-none absolute left-1/2 top-[31%] z-31 aspect-square h-12 -translate-x-1/2 lg:top-[63%] lg:z-9 lg:h-[12%] ${casseSiteActive ? 'invisible' : ''}`}>
         <span aria-hidden="true" className={`absolute inset-0 rounded-full border-2 border-cyan-100 shadow-[0_0_28px_#5ceaff,inset_0_0_20px_#edffff] transition-[transform,box-shadow,filter] duration-300 group-hover:scale-125 group-hover:brightness-150 group-hover:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] group-focus-within:scale-125 group-focus-within:shadow-[0_0_48px_#fff1a1,inset_0_0_24px_#fff] ${hyperArmed ? 'hyper-ball' : 'bg-[radial-gradient(circle_at_35%_30%,#d1ffff,#55c9ff_25%,#2444e8_62%,#122778)]'}`} />
         <button type="button" data-casse-orb="" data-pingu-interact="" onClick={startCasseSite} aria-label={hyperArmed ? 'Lancer le casse-site en hyper mode' : 'Lancer le casse-site avec la boule lumineuse'} title={hyperArmed ? 'Hyper mode prêt : cliquer sur la boule' : 'Cliquer sur la boule pour lancer le casse-site'} style={{ clipPath: 'circle(50%)' }} className="pointer-events-auto absolute inset-0 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white" />
       </div>

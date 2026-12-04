@@ -41,6 +41,16 @@ body::before {
   z-index: 1;
 }
 
+.touch-controls {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
 @keyframes museum-light-drift {
   from { transform: translate3d(-2%, 1%, 0) scale(1); }
   to { transform: translate3d(3%, -2%, 0) scale(1.08); }
@@ -48,6 +58,47 @@ body::before {
 
 .museum-orb {
   animation: museum-orb-pulse 4s ease-in-out infinite alternate;
+}
+
+/* Les statues encadrent l'entrée sur mobile et gardent leur place sur le grand plan. */
+.museum-statue-left {
+  top: 15%;
+  left: 2%;
+  transform: scale(0.3);
+  transform-origin: top left;
+}
+
+.museum-statue-right {
+  top: 15%;
+  right: 2%;
+  transform: scale(0.3);
+  transform-origin: top right;
+}
+
+.museum-statue-right img {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 1024px) {
+  .museum-statue-left {
+    top: auto;
+    bottom: 12%;
+    left: 6%;
+    transform: translateX(-184px) translateY(96px) scale(0.4);
+    transform-origin: center;
+  }
+
+  .museum-statue-right {
+    top: auto;
+    right: 6%;
+    bottom: 12%;
+    transform: scaleX(-1) translateX(-170px) translateY(78px) scale(0.4);
+    transform-origin: center;
+  }
+
+  .museum-statue-right img {
+    transform: none;
+  }
 }
 
 @keyframes museum-orb-pulse {

@@ -82,6 +82,7 @@ export default function CasseSite({ mapRef, backgroundRef, onBreak, onQuit, onRe
   const arenaRef = useRef<HTMLDivElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
   const paddleRef = useRef<HTMLDivElement>(null);
+  const touchPointerRef = useRef<number | null>(null);
   const controlsRef = useRef<{ move: (clientX: number) => void; launch: () => void } | null>(null);
   const [phase, setPhase] = useState<Phase>('countdown');
   const [countdown, setCountdown] = useState(3);
@@ -341,12 +342,30 @@ export default function CasseSite({ mapRef, backgroundRef, onBreak, onQuit, onRe
       tabIndex={-1}
       aria-label="Jeu casse-site"
       className="fixed inset-0 z-50 cursor-crosshair touch-none outline-none"
-      onPointerMove={(event) => controlsRef.current?.move(event.clientX)}
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'touch' || touchPointerRef.current === event.pointerId) {
+          controlsRef.current?.move(event.clientX);
+        }
+      }}
       onPointerDown={(event) => {
         if (!(event.target instanceof HTMLElement && event.target.closest('button'))) {
+          if (event.pointerType === 'touch') {
+            if (touchPointerRef.current !== null) return;
+            touchPointerRef.current = event.pointerId;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
           controlsRef.current?.move(event.clientX);
           controlsRef.current?.launch();
         }
+      }}
+      onPointerUp={(event) => {
+        if (touchPointerRef.current === event.pointerId) touchPointerRef.current = null;
+      }}
+      onPointerCancel={(event) => {
+        if (touchPointerRef.current === event.pointerId) touchPointerRef.current = null;
+      }}
+      onLostPointerCapture={(event) => {
+        if (touchPointerRef.current === event.pointerId) touchPointerRef.current = null;
       }}
     >
       <div className="pointer-events-none absolute inset-0 bg-nuit-night/25" />

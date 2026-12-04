@@ -30,7 +30,7 @@ export default function InfoPage({ title, label, children }: { title: string; la
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(90deg,transparent_49.7%,#ffda47_50%,transparent_50.3%)] bg-size-[120px_120px]" />
 
       <div className="relative mx-auto flex h-full min-h-0 w-full max-w-5xl box-border flex-col gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
-        <header className="relative box-border flex h-32 shrink-0 flex-col items-center justify-center overflow-hidden rounded-t-[45%_45%_0_0] border-x-2 border-t-2 border-nuit-yellow/80 bg-[radial-gradient(circle_at_50%_0%,rgba(85,203,214,.25),transparent_65%),linear-gradient(180deg,rgba(37,71,157,.9),rgba(14,32,89,.94))] px-4 pb-8 text-center shadow-[0_0_30px_rgba(255,218,71,.16),inset_0_0_35px_rgba(85,203,214,.12)] sm:h-40">
+        <header className="relative box-border flex h-36 shrink-0 flex-col items-center justify-center overflow-hidden rounded-t-[45%_45%_0_0] border-x-2 border-t-2 border-nuit-yellow/80 bg-[radial-gradient(circle_at_50%_0%,rgba(85,203,214,.25),transparent_65%),linear-gradient(180deg,rgba(37,71,157,.9),rgba(14,32,89,.94))] px-4 pb-8 text-center shadow-[0_0_30px_rgba(255,218,71,.16),inset_0_0_35px_rgba(85,203,214,.12)] sm:h-40">
           <span aria-hidden="true" className="hidden text-xl leading-none text-nuit-yellow sm:block">✦</span>
           <span className="font-display text-xs font-bold tracking-widest text-nuit-cyan uppercase">{label}</span>
           <h1 className="m-0 mt-1 max-w-2xl font-display text-2xl font-black leading-tight text-nuit-white uppercase drop-shadow-[0_0_18px_#55cbd6] sm:text-4xl">{title}</h1>

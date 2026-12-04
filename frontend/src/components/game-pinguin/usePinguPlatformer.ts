@@ -3,12 +3,15 @@ import { useEffect, type RefObject } from 'react';
 type Surface = { left: number; top: number; right: number; edge: 'top' | 'bottom'; isFloor: boolean };
 type Ramp = { x1: number; y1: number; x2: number; y2: number };
 export type PinguPosition = { x: number; y: number; facing: number };
+export type PinguVirtualInput = { x: number; y: number };
 
 type PlatformerRefs = {
   arenaRef: RefObject<HTMLDivElement | null>;
   playerRef: RefObject<HTMLSpanElement | null>;
   mapRef: RefObject<HTMLElement | null>;
   positionRef: RefObject<PinguPosition | null>;
+  virtualInputRef: RefObject<PinguVirtualInput>;
+  interactRef: RefObject<(() => void) | null>;
   jumpHeightRatio?: number;
 };
 
@@ -32,6 +35,8 @@ export default function usePinguPlatformer({
   playerRef,
   mapRef,
   positionRef,
+  virtualInputRef,
+  interactRef,
   jumpHeightRatio = .25,
 }: PlatformerRefs) {
   useEffect(() => {
@@ -57,6 +62,7 @@ export default function usePinguPlatformer({
     let animationFrame = 0;
     let lastTime = performance.now();
     let measured = false;
+    let previousVirtualY = 0;
 
     function measure() {
       const bounds = arena!.getBoundingClientRect();
@@ -148,6 +154,31 @@ export default function usePinguPlatformer({
       const target = closest?.matches('a, button') ? closest : closest?.querySelector<HTMLElement>('a, button');
       target?.click();
     }
+    interactRef.current = interact;
+
+    function jump() {
+      if (!player.grounded) return;
+      player.vy = -jumpSpeed;
+      player.grounded = false;
+      player.ramp = null;
+    }
+
+    function drop() {
+      if (!player.grounded) return;
+      const feet = player.y + PLAYER_HEIGHT;
+      const support = surfaces.find((surface) => surface.edge === 'top'
+        && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
+        && Math.abs(surface.top - feet) <= 5);
+      if (support?.isFloor) return;
+      if (support || player.ramp !== null) {
+        dropTop = support?.top ?? null;
+        dropThroughUntil = performance.now() + 350;
+        player.y += 6;
+        player.vy = 40;
+        player.grounded = false;
+        player.ramp = null;
+      }
+    }
 
     function onKeyDown(event: KeyboardEvent) {
       const key = event.key.toLowerCase();
@@ -161,26 +192,8 @@ export default function usePinguPlatformer({
         return;
       }
       keys.add(key);
-      if ((key === 'arrowup' || key === 'z') && !event.repeat && player.grounded) {
-        player.vy = -jumpSpeed;
-        player.grounded = false;
-        player.ramp = null;
-      }
-      if ((key === 'arrowdown' || key === 's') && !event.repeat && player.grounded) {
-        const feet = player.y + PLAYER_HEIGHT;
-        const support = surfaces.find((surface) => surface.edge === 'top'
-          && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
-          && Math.abs(surface.top - feet) <= 5);
-        if (support?.isFloor) return;
-        if (support || player.ramp !== null) {
-          dropTop = support?.top ?? null;
-          dropThroughUntil = performance.now() + 350;
-          player.y += 6;
-          player.vy = 40;
-          player.grounded = false;
-          player.ramp = null;
-        }
-      }
+      if ((key === 'arrowup' || key === 'z') && !event.repeat) jump();
+      if ((key === 'arrowdown' || key === 's') && !event.repeat) drop();
     }
 
     function onKeyUp(event: KeyboardEvent) {
@@ -189,14 +202,21 @@ export default function usePinguPlatformer({
 
     function onBlur() {
       keys.clear();
+      virtualInputRef.current = { x: 0, y: 0 };
     }
 
     function step(time: number) {
       const dt = Math.min((time - lastTime) / 1000, .033);
       lastTime = time;
-      if (document.querySelector('dialog[open], .litha-overlay')) keys.clear();
-      const direction = Number(keys.has('arrowright') || keys.has('d')) - Number(keys.has('arrowleft') || keys.has('q'));
-      if (direction) player.facing = direction;
+      const modalOpen = Boolean(document.querySelector('dialog[open], .litha-overlay'));
+      if (modalOpen) keys.clear();
+      const virtual = modalOpen ? { x: 0, y: 0 } : virtualInputRef.current;
+      if (virtual.y < -0.5 && previousVirtualY >= -0.5) jump();
+      if (virtual.y > 0.5 && previousVirtualY <= 0.5) drop();
+      previousVirtualY = virtual.y;
+      const keyboardDirection = Number(keys.has('arrowright') || keys.has('d')) - Number(keys.has('arrowleft') || keys.has('q'));
+      const direction = keyboardDirection || virtual.x;
+      if (direction) player.facing = Math.sign(direction);
 
       const leftEdge = floor?.left ?? 0;
       const rightEdge = (floor?.right ?? width) - PLAYER_WIDTH;
@@ -301,6 +321,7 @@ export default function usePinguPlatformer({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      interactRef.current = null;
     };
-  }, [arenaRef, playerRef, mapRef, positionRef, jumpHeightRatio]);
+  }, [arenaRef, playerRef, mapRef, positionRef, virtualInputRef, interactRef, jumpHeightRatio]);
 }

@@ -1,5 +1,7 @@
 import './jeu.css';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import VirtualJoystick, { type JoystickDirection } from '../VirtualJoystick';
 import {
   appliquerRenfortBoss, avancerCombat, armesAuSol, creerCombat, debloquerNoyau, dessinerCombat, dessinerSpriteArme, echangerArme, lancerVagueEpee,
   nomArme, preparerSalleCombat, ramassageProche, salleTerminee, spritesArmes, tirerJoueur, vieMax,
@@ -202,6 +204,11 @@ function ClassementChrono({ scores }: { scores: ScoreChrono[] }) {
 export default function MiniJeu() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const vignetteRef = useRef<HTMLCanvasElement>(null);
+  const movementRef = useRef<JoystickDirection>({ x: 0, y: 0 });
+  const aimRef = useRef<JoystickDirection>({ x: 0, y: 0 });
+  const portraitRef = useRef(false);
+  const exchangeRef = useRef<(() => void) | null>(null);
+  const [portraitMobile, setPortraitMobile] = useState(false);
   const choisirRenfortRef = useRef<((renfort: RenfortBoss) => void) | null>(null);
   const premierRenfortRef = useRef<HTMLButtonElement>(null);
   const [partie, setPartie] = useState(0);
@@ -222,6 +229,21 @@ export default function MiniJeu() {
   const [bossAffiche, setBossAffiche] = useState<Pick<Boss, 'type' | 'vie' | 'phase'> | null>(null);
   const [effetAffiche, setEffetAffiche] = useState<{ effet: Effet; secondes: number; numero: number } | null>(null);
   const [subitDegats, setSubitDegats] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+    const update = () => {
+      portraitRef.current = media.matches;
+      setPortraitMobile(media.matches);
+      if (media.matches) {
+        movementRef.current = { x: 0, y: 0 };
+        aimRef.current = { x: 0, y: 0 };
+      }
+    };
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     if (choixRenfort) premierRenfortRef.current?.focus();
@@ -394,17 +416,23 @@ export default function MiniJeu() {
       }
     }
 
+    function echangerArmeProche() {
+      if (!combat.vie || pauseRenfort !== undefined || partieChronoTerminee) return;
+      if (echangerArme(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur)) {
+        setArme(combat.arme);
+        actualiserVignette();
+        afficherArmeProche();
+      }
+    }
+    exchangeRef.current = echangerArmeProche;
+
     function appuyer(event: KeyboardEvent) {
       const touche = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       if (!combat.vie || pauseRenfort !== undefined || partieChronoTerminee) return;
 
       if (touche === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
-        if (!event.repeat && echangerArme(combat, x + tailleJoueur / 2, y + tailleJoueur / 2, tailleJoueur)) {
-          setArme(combat.arme);
-          actualiserVignette();
-          afficherArmeProche();
-        }
+        if (!event.repeat) echangerArmeProche();
         return;
       }
 
@@ -421,6 +449,8 @@ export default function MiniJeu() {
     function arreter() {
       touches.clear();
       visee = undefined;
+      movementRef.current = { x: 0, y: 0 };
+      aimRef.current = { x: 0, y: 0 };
       vitesseX = 0;
       vitesseY = 0;
     }
@@ -450,15 +480,19 @@ export default function MiniJeu() {
     }
 
     function tirer() {
-      if (!visee) return;
+      const direction = aimRef.current;
+      const cible = visee ?? (Math.hypot(direction.x, direction.y) > 0.18
+        ? { x: x + tailleJoueur / 2 + direction.x * 200, y: y + tailleJoueur / 2 + direction.y * 200 }
+        : undefined);
+      if (!cible) return;
 
       const effet = Date.now() < finEffet ? effetActif : undefined;
       tirerJoueur(
         combat,
         x + tailleJoueur / 2,
         y + tailleJoueur / 2,
-        visee.x,
-        visee.y,
+        cible.x,
+        cible.y,
         effet?.degats,
         effet?.cadence,
       );
@@ -478,14 +512,19 @@ export default function MiniJeu() {
     }
 
     function avancer(maintenant: number) {
+      if (portraitRef.current) {
+        derniereImage = maintenant;
+        image = window.requestAnimationFrame(avancer);
+        return;
+      }
       const intervalleMs = Math.max(0, maintenant - derniereImage);
       const secondes = Math.min(intervalleMs / 1000, 0.05);
       derniereImage = maintenant;
       if (mode === 'chrono') tempsChrono += intervalleMs;
       const dx = Number(touches.has('ArrowRight') || touches.has('d'))
-        - Number(touches.has('ArrowLeft') || touches.has('q'));
+        - Number(touches.has('ArrowLeft') || touches.has('q')) + movementRef.current.x;
       const dy = Number(touches.has('ArrowDown') || touches.has('s'))
-        - Number(touches.has('ArrowUp') || touches.has('z'));
+        - Number(touches.has('ArrowUp') || touches.has('z')) + movementRef.current.y;
       const longueur = Math.hypot(dx, dy) || 1;
       const facteur = Date.now() < finEffet ? (effetActif?.mouvement ?? 1) : 1;
       const vitesseVisee = vitesseNormale * facteur;
@@ -644,6 +683,7 @@ export default function MiniJeu() {
 
     return () => {
       choisirRenfortRef.current = null;
+      exchangeRef.current = null;
       window.cancelAnimationFrame(image);
       canvas.removeEventListener('pointerdown', commencerTir);
       canvas.removeEventListener('mousedown', vagueEpee);
@@ -735,10 +775,19 @@ export default function MiniJeu() {
                 if (arme === 'epee') event.preventDefault();
               }}
             />
-            {armeProche && vie > 0 && (
-              <div className="echange-jeu">
-                <kbd>F</kbd> Échanger contre {nomArme(armeProche)}
+            {mode && vie > 0 && !choixRenfort && !resultatChrono && (
+              <div className="laser-mobile-controls" aria-label="Commandes tactiles du jeu laser">
+                <VirtualJoystick compact label="Déplacer" onChange={(direction) => { movementRef.current = direction; }} />
+                <VirtualJoystick compact label="Viser et tirer" onChange={(direction) => { aimRef.current = direction; }} />
               </div>
+            )}
+            {armeProche && vie > 0 && (
+              <>
+                <div className="echange-jeu"><kbd>F</kbd> Échanger contre {nomArme(armeProche)}</div>
+                <button type="button" className="echange-jeu-mobile" onClick={() => exchangeRef.current?.()}>
+                  Échanger : {nomArme(armeProche)}
+                </button>
+              </>
             )}
             {effetAffiche && (
               <div
@@ -829,6 +878,14 @@ export default function MiniJeu() {
         ZQSD ou flèches pour bouger · {arme === 'epee' ? 'Clic gauche pour frapper et parer les tirs lourds · Clic droit pour la vague' : 'Maintiens le clic pour tirer'}
         {' · F près d’une arme pour l’échanger'}
       </p>
+      {portraitMobile && (
+        <div className="orientation-jeu" role="status">
+          <span aria-hidden="true" className="text-5xl">↻</span>
+          <strong>Tourne ton téléphone à l’horizontale</strong>
+          <p>Le jeu laser se joue en mode paysage.</p>
+          <Link to="/">Retour au musée</Link>
+        </div>
+      )}
     </section>
   );
 }
