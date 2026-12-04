@@ -8,6 +8,7 @@ import Salle2026 from './pages/2026-2031';
 import Salle2031 from './pages/2031-2036';
 import Salle2036 from './pages/2036-2041';
 import Salle2041 from './pages/2041-2046';
+import SecretPage from './pages/SecretPage';
 import MentionsLegales from './pages/infos/MentionsLegales';
 import MiniJeu from './components/game-laser';
 
@@ -28,6 +29,8 @@ export const router = createBrowserRouter([
       { path: '2031-2036', element: <Salle2031 /> },
       { path: '2036-2041', element: <Salle2036 /> },
       { path: '2041-2046', element: <Salle2041 /> },
+      // Secret page
+      { path: 'SecretPage', element: <SecretPage /> },
     ],
   },
 ]);

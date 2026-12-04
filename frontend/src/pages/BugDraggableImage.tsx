@@ -20,7 +20,7 @@ export default function DraggableImage({ src, alt }: DraggableImageProps) {
       if (!isDragging) return;
       const currentX = e.clientX - startX;
       
-      if (currentX >= -100 && currentX <= 100) {
+      if (currentX >= 0 && currentX <= 300) {
         setOffsetX(currentX);
       }
     };
@@ -48,7 +48,6 @@ return (
         onMouseDown={handleMouseDown}
         style={{
           transform: `translateX(${offsetX}px)`,
-          clipPath: 'inset(0 70px 0 70px)', // Coupe 50px à droite et à gauche
         }}
         className={`cursor-grab active:cursor-grabbing transition-transform duration-75 w-64 rounded shadow-lg ${
           isDragging ? 'animate-pulse scale-[1.01] rotate-1' : ''

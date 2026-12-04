@@ -5,6 +5,8 @@ import { useCoffeeNavigate } from "../coffee/useCoffeeNavigate";
 import PinguGame from "../game-pinguin/PinguinGame";
 import MuseumMapArtwork from "./MuseumMapArtwork";
 import DraggableShakingImage from "../../pages/BugDraggableImage"; // Ajuste le chemin selon l'emplacement exact de ton fichier
+import SecretPortal from '../../pages/SecretBox';
+
 
 const galleries = [
   { number: "01", years: "2026 – 2031", path: "/2026-2031", color: "#b59aff", glow: "rgba(124,92,255,.65)", position: "0%" },
@@ -29,13 +31,18 @@ export default function MuseumMap() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,15,68,.08)_0%,transparent_46%,rgba(7,15,69,.25)_100%)]" />
       <MuseumMapArtwork />
 
+    {/* box secrète */}
+    <div className="absolute top-100 left-5 z-50">
+      <SecretPortal />
+    </div>
+
     {/* Première statue à gauche (déplaçable) */}
-      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-195px) translateY(-50px) scale(1.2)' }}>
+      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-184px) translateY(126px) scale(0.4)' }}>
         <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" />
       </div>
 
       {/* Deuxième statue à droite (statique, en dur, inversée) */}
-      <div className="absolute right-[6%] bottom-[12%] z-20" style={{ transform: 'scaleX(-1) translateX(-180px) translateY(-66px) scale(1.2)'}}>
+      <div className="absolute right-[6%] bottom-[12%] z-20" style={{ transform: 'scaleX(-1) translateX(-170px) translateY(108px) scale(0.4)'}}>
         <img 
           src="/Bug/statue.png" 
           alt="Statue fixe" 
