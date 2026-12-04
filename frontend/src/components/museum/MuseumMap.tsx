@@ -20,6 +20,7 @@ export default function MuseumMap() {
   const mapRef = useRef<HTMLElement>(null);
   const { isPinguPlaying, setPinguPlaying, pinguPositionRef, casseSiteActive, setCasseSiteActive, brokenBricks, setBrokenBricks } = useOutletContext<PinguControls>();
   const [gameRun, setGameRun] = useState(0);
+  const [clears, setClears] = useState(0);
   const resumePinguRef = useRef(false);
   // Entrer dans une galerie passe par une pause café (machine Litha), puis la galerie s'affiche.
   const openGallery = useCoffeeNavigate();
@@ -32,7 +33,8 @@ export default function MuseumMap() {
     setBrokenBricks(new Set());
     if (resumePinguRef.current) setPinguPlaying(true);
   }, [setPinguPlaying]);
-  const restartCasseSite = useCallback(() => {
+  const restartCasseSite = useCallback((cleared: boolean) => {
+    if (cleared) setClears((count) => count + 1);
     setBrokenBricks(new Set());
     setGameRun((run) => run + 1);
   }, []);
@@ -40,6 +42,7 @@ export default function MuseumMap() {
   function startCasseSite() {
     resumePinguRef.current = isPinguPlaying;
     setPinguPlaying(false);
+    setClears(0);
     setBrokenBricks(new Set());
     setCasseSiteActive(true);
   }
@@ -60,15 +63,16 @@ export default function MuseumMap() {
     </div>
 
     {/* Première statue à gauche (déplaçable) */}
-      <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-184px) translateY(126px) scale(0.4)' }}>
-        <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" />
+      <div className={`absolute left-[6%] bottom-[12%] z-20 transition-opacity duration-300 ${brokenBricks.has('statue-left') ? 'pointer-events-none opacity-0' : ''}`} style={{ transform: 'translateX(-184px) translateY(96px) scale(0.4)' }}>
+        <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" casseBrique="statue-left" />
       </div>
 
       {/* Deuxième statue à droite (statique, en dur, inversée) */}
-      <div className="absolute right-[6%] bottom-[12%] z-20" style={{ transform: 'scaleX(-1) translateX(-170px) translateY(108px) scale(0.4)'}}>
+      <div className={`absolute right-[6%] bottom-[12%] z-20 transition-opacity duration-300 ${brokenBricks.has('statue-right') ? 'pointer-events-none opacity-0' : ''}`} style={{ transform: 'scaleX(-1) translateX(-170px) translateY(78px) scale(0.4)'}}>
         <img 
           src="/Bug/statue.png" 
           alt="Statue fixe" 
+          data-casse-brique="statue-right"
           className="w-64 rounded shadow-lg select-none pointer-events-none" 
         />
       </div>
@@ -77,7 +81,7 @@ export default function MuseumMap() {
         4 inventions · 4 époques
       </p>
 
-      <div inert={casseSiteActive} className="absolute inset-x-[5%] top-[35%] z-10 grid h-[47%] grid-cols-2 gap-x-4 gap-y-7 lg:inset-x-[7%] lg:top-[28%] lg:h-[43%] lg:grid-cols-[1fr_1fr_1.42fr_1fr_1fr] lg:gap-x-[2.4%] lg:gap-y-0">
+      <div inert={casseSiteActive} className="pointer-events-none absolute inset-x-[5%] top-[35%] z-10 grid h-[47%] grid-cols-2 gap-x-4 gap-y-7 lg:inset-x-[7%] lg:top-[28%] lg:h-[43%] lg:grid-cols-[1fr_1fr_1.42fr_1fr_1fr] lg:gap-x-[2.4%] lg:gap-y-0">
         {galleries.map((gallery, index) => (
           <div key={gallery.path} className={`relative min-h-0 ${index === 2 ? "lg:col-start-4" : ""}`}>
             <Link
@@ -88,7 +92,7 @@ export default function MuseumMap() {
               data-casse-brique={`card-${index}`}
               data-casse-shape="rounded"
               aria-label={`Entrer dans la galerie ${gallery.years}`}
-              className={`group relative box-border flex h-[88%] w-full flex-col items-center overflow-hidden rounded-t-[22%_11%] rounded-b-md border-3 bg-[#102e80] text-center no-underline shadow-[0_0_0_3px_#1c347e,inset_0_0_16px_#fff4ad,0_0_20px_var(--gallery-glow)] transition-all duration-300 hover:brightness-125 hover:shadow-[0_0_0_3px_#1c347e,inset_0_0_24px_#fff4ad,0_0_35px_var(--gallery-glow)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-nuit-white ${brokenBricks.has(`card-${index}`) ? 'pointer-events-none scale-75 opacity-0' : ''}`}
+              className={`group pointer-events-auto relative box-border flex h-[88%] w-full flex-col items-center overflow-hidden rounded-t-[22%_11%] rounded-b-md border-3 bg-[#102e80] text-center no-underline shadow-[0_0_0_3px_#1c347e,inset_0_0_16px_#fff4ad,0_0_20px_var(--gallery-glow)] transition-all duration-300 hover:brightness-125 hover:shadow-[0_0_0_3px_#1c347e,inset_0_0_24px_#fff4ad,0_0_35px_var(--gallery-glow)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-nuit-white ${brokenBricks.has(`card-${index}`) ? 'pointer-events-none scale-75 opacity-0' : ''}`}
               style={{ borderColor: gallery.color, "--gallery-glow": gallery.glow } as CSSProperties}
             >
               <span
@@ -125,7 +129,7 @@ export default function MuseumMap() {
 
       <div data-pingu-floor="" data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[2%] z-8 h-1 border-t border-nuit-cream/70 bg-nuit-yellow/80 shadow-[0_0_14px_#ffda47]" />
       {isPinguPlaying && !casseSiteActive && <PinguGame mapRef={mapRef} positionRef={pinguPositionRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}
-      {casseSiteActive && <CasseSite key={gameRun} mapRef={mapRef} onBreak={breakBrick} onQuit={quitCasseSite} onRestart={restartCasseSite} />}
+      {casseSiteActive && <CasseSite key={gameRun} mapRef={mapRef} onBreak={breakBrick} onQuit={quitCasseSite} onRestart={restartCasseSite} ballSpeed={390 + clears * 45} />}
     </section>
   );
 }

@@ -3,9 +3,10 @@ import React, { useState, useEffect } from 'react';
 interface DraggableImageProps {
   src: string;
   alt: string;
+  casseBrique?: string;
 }
 
-export default function DraggableImage({ src, alt }: DraggableImageProps) {
+export default function DraggableImage({ src, alt, casseBrique }: DraggableImageProps) {
   const [offsetX, setOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -45,6 +46,7 @@ return (
       <img
         src={src}
         alt={alt}
+        data-casse-brique={casseBrique}
         onMouseDown={handleMouseDown}
         style={{
           transform: `translateX(${offsetX}px)`,

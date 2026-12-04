@@ -5,7 +5,8 @@ type Props = {
   mapRef: RefObject<HTMLElement | null>;
   onBreak: (id: string) => void;
   onQuit: () => void;
-  onRestart: () => void;
+  onRestart: (cleared: boolean) => void;
+  ballSpeed: number;
 };
 
 type Phase = 'countdown' | 'ready' | 'playing' | 'won' | 'lost';
@@ -13,8 +14,9 @@ type Phase = 'countdown' | 'ready' | 'playing' | 'won' | 'lost';
 const BALL_RADIUS = 14;
 const PADDLE_WIDTH = 128;
 const PADDLE_MARGIN = 55;
-const BALL_SPEED = 390;
 const PADDLE_SPEED = 540;
+const LAUNCH_X = 0.52;
+const LAUNCH_Y = Math.sqrt(1 - LAUNCH_X ** 2);
 
 function hitsRoundedCard(element: HTMLElement, rect: DOMRect, x: number, y: number) {
   const styles = getComputedStyle(element);
@@ -22,11 +24,19 @@ function hitsRoundedCard(element: HTMLElement, rect: DOMRect, x: number, y: numb
     const number = Number.parseFloat(value);
     return value.endsWith('%') ? number * size / 100 : number;
   };
-  const corners = [styles.borderTopLeftRadius, styles.borderTopRightRadius, styles.borderBottomRightRadius, styles.borderBottomLeftRadius]
+  const rawCorners = [styles.borderTopLeftRadius, styles.borderTopRightRadius, styles.borderBottomRightRadius, styles.borderBottomLeftRadius]
     .map((value) => {
       const [horizontal, vertical = horizontal] = value.split(' ');
       return [radius(horizontal, rect.width), radius(vertical, rect.height)] as const;
     });
+  // CSS réduit les rayons trop grands (rounded-full) pour qu'ils tiennent dans la boîte.
+  const scale = Math.min(1,
+    rect.width / (rawCorners[0][0] + rawCorners[1][0]),
+    rect.width / (rawCorners[3][0] + rawCorners[2][0]),
+    rect.height / (rawCorners[0][1] + rawCorners[3][1]),
+    rect.height / (rawCorners[1][1] + rawCorners[2][1]),
+  );
+  const corners = rawCorners.map(([rx, ry]) => [rx * scale, ry * scale] as const);
   const pointInside = (px: number, py: number) => {
     if (px < rect.left || px > rect.right || py < rect.top || py > rect.bottom) return false;
     const localX = px - rect.left;
@@ -65,7 +75,7 @@ function hitsSvgShape(element: SVGGeometryElement, x: number, y: number) {
   return false;
 }
 
-export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props) {
+export default function CasseSite({ mapRef, onBreak, onQuit, onRestart, ballSpeed }: Props) {
   const arenaRef = useRef<HTMLDivElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
   const paddleRef = useRef<HTMLDivElement>(null);
@@ -83,14 +93,20 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
     if (!arena || !map || !ballElement || !paddleElement) return;
 
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-casse-brique]'))
-      .filter((element) => element.getBoundingClientRect().width > 0);
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        const clip = map.contains(element) ? map.getBoundingClientRect() : arena.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0
+          && rect.right > clip.left && rect.left < clip.right
+          && rect.bottom > clip.top && rect.top < clip.bottom;
+      });
     const orb = map.querySelector<HTMLElement>('[data-casse-orb]')?.getBoundingClientRect();
     const bounds = arena.getBoundingClientRect();
     const broken = new Set<string>();
     const keys = new Set<string>();
     const size = { width: arena.clientWidth, height: arena.clientHeight };
     const paddle = { x: (size.width - PADDLE_WIDTH) / 2 };
-    const ball = { x: orb ? orb.left + orb.width / 2 - bounds.left : size.width / 2, y: orb ? orb.top + orb.height / 2 - bounds.top : size.height / 2, vx: BALL_SPEED * 0.62, vy: -BALL_SPEED };
+    const ball = { x: orb ? orb.left + orb.width / 2 - bounds.left : size.width / 2, y: orb ? orb.top + orb.height / 2 - bounds.top : size.height / 2, vx: ballSpeed * LAUNCH_X, vy: -ballSpeed * LAUNCH_Y };
     let currentPhase: Phase = 'countdown';
     let remainingLives = 3;
     let frame = 0;
@@ -140,8 +156,8 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
       paddle.x = Math.max(0, Math.min(size.width - PADDLE_WIDTH, paddle.x));
       ball.x = paddle.x + PADDLE_WIDTH / 2;
       ball.y = paddleY() - BALL_RADIUS - 2;
-      ball.vx = BALL_SPEED * (Math.random() < 0.5 ? -0.62 : 0.62);
-      ball.vy = -BALL_SPEED;
+      ball.vx = ballSpeed * LAUNCH_X * (Math.random() < 0.5 ? -1 : 1);
+      ball.vy = -ballSpeed * LAUNCH_Y;
       currentPhase = 'ready';
       setPhase('ready');
       draw();
@@ -214,8 +230,8 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
         if (ball.vy > 0 && oldY + BALL_RADIUS <= paddleY() && ball.y + BALL_RADIUS >= paddleY()
           && ball.x >= paddle.x - BALL_RADIUS && ball.x <= paddle.x + PADDLE_WIDTH + BALL_RADIUS) {
           const angle = ((ball.x - paddle.x) / PADDLE_WIDTH - 0.5) * 1.8;
-          ball.vx = Math.sin(angle) * BALL_SPEED;
-          ball.vy = -Math.cos(angle) * BALL_SPEED;
+          ball.vx = Math.sin(angle) * ballSpeed;
+          ball.vy = -Math.cos(angle) * ballSpeed;
           ball.y = paddleY() - BALL_RADIUS;
         }
 
@@ -232,15 +248,24 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
           const screenX = ball.x + arenaBounds.left;
           const screenY = ball.y + arenaBounds.top;
           if (element instanceof SVGGeometryElement && !hitsSvgShape(element, screenX, screenY)) continue;
+          if (element.dataset.casseShape === 'circle') {
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const radius = Math.min(rect.width, rect.height) / 2;
+            if (Math.hypot(screenX - centerX, screenY - centerY) > radius + BALL_RADIUS) continue;
+          }
           if (element.dataset.casseShape === 'rounded' && !hitsRoundedCard(element, rect, screenX, screenY)) continue;
 
           broken.add(id);
           onBreak(id);
           explode(nearestX, nearestY);
           setScore(broken.size * 100);
-          if (oldY + BALL_RADIUS <= top || oldY - BALL_RADIUS >= top + rect.height) ball.vy *= -1;
-          else if (oldX + BALL_RADIUS <= left || oldX - BALL_RADIUS >= left + rect.width) ball.vx *= -1;
-          else ball.vy *= -1;
+          // La bordure de la navbar se brise sans renvoyer la balle : l'accueil reste atteignable.
+          if (id !== 'nav-bar') {
+            if (oldY + BALL_RADIUS <= top || oldY - BALL_RADIUS >= top + rect.height) ball.vy *= -1;
+            else if (oldX + BALL_RADIUS <= left || oldX - BALL_RADIUS >= left + rect.width) ball.vx *= -1;
+            else ball.vy *= -1;
+          }
           if (broken.size === targets.length) {
             currentPhase = 'won';
             setPhase('won');
@@ -286,7 +311,7 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [mapRef, onBreak, onQuit]);
+  }, [mapRef, onBreak, onQuit, ballSpeed]);
 
   return createPortal((
     <div
@@ -306,7 +331,7 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
       <div className="pointer-events-none absolute bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-t-lg border border-nuit-yellow/70 bg-nuit-night/90 px-3 py-1 font-display text-xs font-bold whitespace-nowrap text-nuit-white shadow-[0_0_12px_#ffda47] sm:text-sm" aria-live="polite">
         Score {score} · Vies {lives}
       </div>
-      <button type="button" onClick={onQuit} className="absolute top-24 right-4 cursor-pointer rounded-lg border border-nuit-yellow bg-nuit-night px-4 py-2 font-display font-bold text-nuit-white hover:bg-nuit-blue">
+      <button type="button" onClick={onQuit} className="absolute right-4 bottom-16 cursor-pointer rounded-lg border border-nuit-yellow bg-nuit-night px-4 py-2 font-display font-bold text-nuit-white hover:bg-nuit-blue">
         Quitter ✕
       </button>
       <div ref={paddleRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-4 w-32 rounded-full border-2 border-nuit-yellow bg-nuit-cyan shadow-[0_0_20px_#55cbd6] will-change-transform" />
@@ -322,10 +347,11 @@ export default function CasseSite({ mapRef, onBreak, onQuit, onRestart }: Props)
           <h2 className="m-0 font-display text-xl font-black text-nuit-yellow">
             {phase === 'won' ? 'Musée démoli !' : phase === 'lost' ? 'La balle est perdue' : 'Casse-site'}
           </h2>
+          {phase === 'won' && <p className="mb-0 text-sm">La balle ira plus vite au prochain essai.</p>}
           {phase === 'ready' ? (
             <p className="mb-0 text-sm leading-6">Souris ou doigt pour déplacer la raquette. Clique ou appuie sur Espace pour lancer la balle. Q/D ou ←/→ fonctionnent aussi.</p>
           ) : (
-            <button type="button" onClick={onRestart} className="mt-4 cursor-pointer rounded-full bg-nuit-yellow px-5 py-2 font-display font-bold text-nuit-night hover:bg-nuit-cream">
+            <button type="button" onClick={() => onRestart(phase === 'won')} className="mt-4 cursor-pointer rounded-full bg-nuit-yellow px-5 py-2 font-display font-bold text-nuit-night hover:bg-nuit-cream">
               Reconstruire et rejouer
             </button>
           )}

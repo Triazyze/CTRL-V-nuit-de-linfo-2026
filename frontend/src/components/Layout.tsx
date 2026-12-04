@@ -44,7 +44,7 @@ export default function Layout() {
         <Link
           to="/"
           data-casse-brique="nav-home"
-          data-casse-shape="rounded"
+          data-casse-shape="circle"
           aria-label="Retour au menu principal"
           title="Accueil"
           className={`flex h-14 w-14 items-center justify-center rounded-full border-2 border-nuit-yellow bg-[#142575] text-nuit-yellow shadow-[0_0_20px_#ffda47,inset_0_0_14px_#4d53a5] transition-all hover:bg-nuit-yellow hover:text-nuit-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white ${brokenBricks.has('nav-home') ? 'pointer-events-none scale-50 opacity-0' : ''}`}
