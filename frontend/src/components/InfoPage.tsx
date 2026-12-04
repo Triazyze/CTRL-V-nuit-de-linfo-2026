@@ -20,7 +20,7 @@ export function InfoPanel({ title, children }: InfoPanelProps) {
 export default function InfoPage({ title, label, children }: { title: string; label: string; children: ReactNode }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const { isPinguPlaying, setPinguPlaying } = useOutletContext<PinguControls>();
+  const { isPinguPlaying, setPinguPlaying, pinguPositionRef } = useOutletContext<PinguControls>();
   const panels = Children.toArray(children).filter((child): child is ReactElement<InfoPanelProps> => isValidElement(child));
   const currentIndex = Math.min(activeIndex, panels.length - 1);
 
@@ -69,7 +69,7 @@ export default function InfoPage({ title, label, children }: { title: string; la
         </div>
       </div>
 
-      {isPinguPlaying && <PinguGame mapRef={pageRef} foreground onExit={() => setPinguPlaying(false)} />}
+      {isPinguPlaying && <PinguGame mapRef={pageRef} positionRef={pinguPositionRef} foreground onExit={() => setPinguPlaying(false)} />}
     </div>
   );
 }

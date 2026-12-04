@@ -2,33 +2,29 @@ import { useCallback, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createLoader, type LithaLoader } from 'litha-espresso';
 
-// Après le choix de la boisson, la caméra dézoome puis zoome sur l'écoulement :
-// le chargement simulé démarre quand elle arrive.
+// La caméra dézoome puis zoome sur l'écoulement avant le chargement simulé.
 const ZOOM_MS = 2200;
 
 // Une seule machine à la fois, même si plusieurs composants la déclenchent.
 let current: LithaLoader | null = null;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Résolue après le prochain affichage à l'écran (deux images : rendu puis peinture).
 const nextPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
-// Chargement simulé, comme sur la page de démo du loader : des paliers irréguliers, environ 7 secondes.
 async function simulateLoading(loader: LithaLoader) {
   for (let progress = 0; progress < 100; progress += 1 + Math.random() * 3) {
     if (!loader.isOpen) return;
     loader.setProgress(progress);
     await wait(90 + Math.random() * 160);
   }
-  loader.setProgress(100);
+  if (loader.isOpen) loader.setProgress(100);
 }
 
 /**
- * Navigation « pause café » : la machine Litha prépare la boisson choisie, puis la page
- * de destination s'affiche derrière quand la tasse est servie sur le comptoir.
- * Les clics avec Ctrl, Cmd, Maj… gardent le comportement normal du lien.
+ * Navigation « pause café » : la boisson est choisie dans Litha Espresso, puis la
+ * destination s'affiche après le service. Le bouton « Passer » ouvre directement
+ * la destination et arrête proprement la machine.
  */
 export function useCoffeeNavigate() {
   const navigate = useNavigate();
@@ -39,19 +35,66 @@ export function useCoffeeNavigate() {
       event.preventDefault();
       if (current?.isOpen) return;
 
+      let navigating = false;
+      let skipButton: HTMLButtonElement | null = null;
+      const showDestination = async () => {
+        if (navigating) return;
+        navigating = true;
+        await navigate(path, { flushSync: true });
+        window.scrollTo(0, 0);
+        await nextPaint();
+      };
+      const skipCoffee = () => {
+        if (!loader.isOpen) return;
+        loader.stop();
+        void showDestination();
+      };
+      const onCoffeeKeyDown = (keyEvent: KeyboardEvent) => {
+        if (!loader.isOpen || !skipButton) return;
+        if (keyEvent.key === 'Escape') {
+          keyEvent.preventDefault();
+          keyEvent.stopImmediatePropagation();
+          skipCoffee();
+          return;
+        }
+        if (keyEvent.key !== 'Tab') return;
+        const overlay = skipButton.closest<HTMLElement>('.litha-overlay');
+        const choices = overlay?.classList.contains('litha-choosing')
+          ? Array.from(overlay.querySelectorAll<HTMLButtonElement>('.litha-menu-item'))
+          : overlay?.classList.contains('litha-ready')
+            ? Array.from(overlay.querySelectorAll<HTMLButtonElement>('.litha-close:not([hidden])'))
+            : [];
+        const focusables = [...choices, skipButton];
+        const index = focusables.indexOf(document.activeElement as HTMLButtonElement);
+        const next = index === -1 ? 0 : (index + (keyEvent.shiftKey ? -1 : 1) + focusables.length) % focusables.length;
+        keyEvent.preventDefault();
+        keyEvent.stopImmediatePropagation();
+        focusables[next].focus();
+      };
+
       const loader = createLoader({
         sound: true,
         onChoose: () => void wait(ZOOM_MS).then(() => simulateLoading(loader)),
-        // La page change sous la crème. flushSync force React à afficher la nouvelle page
-        // tout de suite (sinon le rendu peut arriver après le fondu, et l'on revoit l'accueil).
-        // La promesse indique au loader quand la page est réellement affichée.
-        onServed: async () => {
-          await navigate(path, { flushSync: true });
-          window.scrollTo(0, 0);
-          await nextPaint();
+        onServed: showDestination,
+        onClose: () => {
+          document.removeEventListener('keydown', onCoffeeKeyDown, true);
+          skipButton = null;
+          if (current === loader) current = null;
         },
       });
+
+      // Enregistré avant le piège à focus du plugin pour inclure « Passer » dans Tab.
+      document.addEventListener('keydown', onCoffeeKeyDown, true);
       current = loader.start();
+      const dialog = document.querySelector<HTMLElement>('.litha-overlay .litha-dialog');
+      if (dialog) {
+        skipButton = document.createElement('button');
+        skipButton.type = 'button';
+        skipButton.textContent = 'Passer le café →';
+        skipButton.className = 'litha-skip mt-3 w-full cursor-pointer rounded-full border border-amber-500 bg-green-900 px-4 py-2 font-semibold text-white shadow-sm transition-colors hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500';
+        skipButton.addEventListener('click', skipCoffee);
+        dialog.appendChild(skipButton);
+      }
     },
     [navigate],
   );

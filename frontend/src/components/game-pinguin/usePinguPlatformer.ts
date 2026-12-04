@@ -2,11 +2,13 @@ import { useEffect, type RefObject } from 'react';
 
 type Surface = { left: number; top: number; right: number; edge: 'top' | 'bottom'; isFloor: boolean };
 type Ramp = { x1: number; y1: number; x2: number; y2: number };
+export type PinguPosition = { x: number; y: number; facing: number };
 
 type PlatformerRefs = {
   arenaRef: RefObject<HTMLDivElement | null>;
   playerRef: RefObject<HTMLSpanElement | null>;
   mapRef: RefObject<HTMLElement | null>;
+  positionRef: RefObject<PinguPosition | null>;
   jumpHeightRatio?: number;
 };
 
@@ -29,6 +31,7 @@ export default function usePinguPlatformer({
   arenaRef,
   playerRef,
   mapRef,
+  positionRef,
   jumpHeightRatio = .25,
 }: PlatformerRefs) {
   useEffect(() => {
@@ -53,9 +56,13 @@ export default function usePinguPlatformer({
     let dropTop: number | null = null;
     let animationFrame = 0;
     let lastTime = performance.now();
+    let measured = false;
 
     function measure() {
       const bounds = arena!.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const previousWidth = width;
+      const previousHeight = height;
       const changed = width !== bounds.width || height !== bounds.height;
       width = bounds.width;
       height = bounds.height;
@@ -100,13 +107,23 @@ export default function usePinguPlatformer({
         })
         .filter((ramp): ramp is Ramp => ramp !== null);
 
-      if (changed) {
-        player.x = Math.min((floor?.right ?? width) - PLAYER_WIDTH, (floor?.left ?? 0) + width * .04);
-        player.y = Math.max(0, (floor?.top ?? height) - PLAYER_HEIGHT);
+      if (!measured) {
+        const saved = positionRef.current;
+        player.x = saved ? saved.x * width - PLAYER_WIDTH / 2 : (floor?.left ?? 0) + width * .04;
+        player.y = (saved ? Math.min(saved.y * height, floor?.top ?? height) : floor?.top ?? height) - PLAYER_HEIGHT;
+        player.facing = saved?.facing ?? 1;
+        measured = true;
+      } else if (changed && previousWidth && previousHeight) {
+        player.x = (player.x + PLAYER_WIDTH / 2) / previousWidth * width - PLAYER_WIDTH / 2;
+        player.y = (player.y + PLAYER_HEIGHT) / previousHeight * height - PLAYER_HEIGHT;
         player.vy = 0;
-        player.grounded = true;
         player.ramp = null;
       }
+      player.x = Math.max(floor?.left ?? 0, Math.min((floor?.right ?? width) - PLAYER_WIDTH, player.x));
+      player.y = Math.max(0, Math.min((floor?.top ?? height) - PLAYER_HEIGHT, player.y));
+      player.grounded = surfaces.some((surface) => surface.edge === 'top'
+        && player.x + PLAYER_WIDTH > surface.left && player.x < surface.right
+        && Math.abs(surface.top - player.y - PLAYER_HEIGHT) <= 5);
     }
 
     function interact() {
@@ -128,14 +145,15 @@ export default function usePinguPlatformer({
         }
       }
 
-      closest?.click();
+      const target = closest?.matches('a, button') ? closest : closest?.querySelector<HTMLElement>('a, button');
+      target?.click();
     }
 
     function onKeyDown(event: KeyboardEvent) {
       const key = event.key.toLowerCase();
       const isSpace = event.code === 'Space' || key === ' ';
       if (!['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'q', 'd', 'z', 's'].includes(key) && !isSpace) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], .litha-overlay')) return;
       if (event.target instanceof HTMLElement && event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
       if (isSpace) {
@@ -176,7 +194,7 @@ export default function usePinguPlatformer({
     function step(time: number) {
       const dt = Math.min((time - lastTime) / 1000, .033);
       lastTime = time;
-      if (document.querySelector('dialog[open]')) keys.clear();
+      if (document.querySelector('dialog[open], .litha-overlay')) keys.clear();
       const direction = Number(keys.has('arrowright') || keys.has('d')) - Number(keys.has('arrowleft') || keys.has('q'));
       if (direction) player.facing = direction;
 
@@ -270,6 +288,13 @@ export default function usePinguPlatformer({
     animationFrame = requestAnimationFrame(step);
 
     return () => {
+      if (width && height) {
+        positionRef.current = {
+          x: (player.x + PLAYER_WIDTH / 2) / width,
+          y: (player.y + PLAYER_HEIGHT) / height,
+          facing: player.facing,
+        };
+      }
       cancelAnimationFrame(animationFrame);
       observer.disconnect();
       rampObserver.disconnect();
@@ -277,5 +302,5 @@ export default function usePinguPlatformer({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [arenaRef, playerRef, mapRef, jumpHeightRatio]);
+  }, [arenaRef, playerRef, mapRef, positionRef, jumpHeightRatio]);
 }
