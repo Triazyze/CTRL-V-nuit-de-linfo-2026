@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface DraggableImageProps {
   src: string;
   alt: string;
 }
 
-export default function DraggableShakingImage({ src, alt }: DraggableImageProps) {
+export default function DraggableImage({ src, alt }: DraggableImageProps) {
   const [offsetX, setOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -15,27 +15,33 @@ export default function DraggableShakingImage({ src, alt }: DraggableImageProps)
     setStartX(e.clientX - offsetX);
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const currentX = e.clientX - startX;
-    
-    // Contrainte entre -100px et 100px
-    if (currentX >= -100 && currentX <= 100) {
-      setOffsetX(currentX);
-    }
-  };
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      const currentX = e.clientX - startX;
+      
+      if (currentX >= -100 && currentX <= 100) {
+        setOffsetX(currentX);
+      }
+    };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, startX]);
 
   return (
-    <div 
-      className="inline-block select-none p-4"
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-    >
+    <div className="inline-block select-none p-4">
       <img
         src={src}
         alt={alt}

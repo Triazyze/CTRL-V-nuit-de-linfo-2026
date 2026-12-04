@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function HiddenInputAnomaly() {
+export default function HiddenInput() {
   const [inputVal, setInputVal] = useState('');
   const [isUnlocked, setIsUnlocked] = useState(false);
 
