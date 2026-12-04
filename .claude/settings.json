@@ -11,7 +11,8 @@
       "Bash(git fetch *)",
       "Bash(git checkout *)",
       "Bash(git merge *)",
-      "Bash(cd /Users/macbookdecyril/Documents/CTRL-V-nuit-de-linfo-2026/frontend/public && mv \"toilette organique.jpeg\" toilette-organique.jpeg && mv eplucheur-*-viande.jpeg eplucheur-a-viande.jpeg && ls)"
+      "Bash(cd /Users/macbookdecyril/Documents/CTRL-V-nuit-de-linfo-2026/frontend/public && mv \"toilette organique.jpeg\" toilette-organique.jpeg && mv eplucheur-*-viande.jpeg eplucheur-a-viande.jpeg && ls)",
+      "Bash(curl -s http://localhost:5173/trouNoir.png)"
     ],
     "additionalDirectories": [
       "/Users/macbookdecyril/Documents/CTRL-V-nuit-de-linfo-2026"
