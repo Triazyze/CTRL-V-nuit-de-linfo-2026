@@ -1,22 +1,24 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import PinguSprite from './PinguinSprite';
 import usePinguPlatformer from './usePinguPlatformer';
+import type { PinguPosition } from './usePinguPlatformer';
 
 type PinguGameProps = {
   mapRef: RefObject<HTMLElement | null>;
+  positionRef: RefObject<PinguPosition | null>;
   jumpHeightRatio?: number;
   foreground?: boolean;
   onExit: () => void;
 };
 
-export default function PinguGame({ mapRef, jumpHeightRatio, foreground = false, onExit }: PinguGameProps) {
+export default function PinguGame({ mapRef, positionRef, jumpHeightRatio, foreground = false, onExit }: PinguGameProps) {
   const arenaRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLSpanElement>(null);
-  usePinguPlatformer({ arenaRef, playerRef, mapRef, jumpHeightRatio });
+  usePinguPlatformer({ arenaRef, playerRef, mapRef, positionRef, jumpHeightRatio });
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onExit();
+      if (event.key === 'Escape' && !document.querySelector('dialog[open], .litha-overlay')) onExit();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

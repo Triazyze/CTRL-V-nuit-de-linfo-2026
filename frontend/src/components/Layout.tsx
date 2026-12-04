@@ -1,11 +1,13 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { SALLES } from '../musee/salles';
 import PinguSprite from './game-pinguin/PinguinSprite';
+import type { PinguPosition } from './game-pinguin/usePinguPlatformer';
 
 export type PinguControls = {
   isPinguPlaying: boolean;
   setPinguPlaying: Dispatch<SetStateAction<boolean>>;
+  pinguPositionRef: RefObject<PinguPosition | null>;
 };
 
 const INFO_PATHS = new Set(['/a-propos', '/confidentialite', '/mentions-legales']);
@@ -13,6 +15,7 @@ const INFO_PATHS = new Set(['/a-propos', '/confidentialite', '/mentions-legales'
 export default function Layout() {
   const location = useLocation();
   const [isPinguPlaying, setPinguPlaying] = useState(false);
+  const pinguPositionRef = useRef<PinguPosition | null>(null);
   const isInfoPage = INFO_PATHS.has(location.pathname);
   const isPinguPage = location.pathname === '/' || isInfoPage
     || SALLES.some((salle) => salle.chemin === location.pathname);
@@ -41,20 +44,32 @@ export default function Layout() {
         <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1/2 h-px w-[min(34rem,45%)] -translate-x-1/2 bg-gradient-to-r from-transparent via-nuit-yellow to-transparent shadow-[0_0_10px_#ffda47]" />
         <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 text-xs leading-none text-white drop-shadow-[0_0_7px_#ffda47]">✦</span>
         {isPinguPage && (
-          <button
-            type="button"
-            aria-label={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu'}
-            aria-pressed={isPinguPlaying}
-            title={isPinguPlaying ? 'Cacher Pingu' : 'Afficher Pingu : Q/D pour avancer, Z pour sauter, S pour descendre, Espace pour interagir'}
-            onClick={() => setPinguPlaying((playing) => !playing)}
-            className="absolute right-4 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-nuit-cyan bg-[#13256d] shadow-[0_0_20px_#55cbd6,inset_0_0_12px_#3472be] transition-colors hover:bg-nuit-cyan/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white sm:right-8"
-          >
-            <PinguSprite className="h-15 w-25" frame={isPinguPlaying ? 3 : 0} />
-          </button>
+          <div className="absolute right-4 z-50 sm:right-8">
+            <button
+              type="button"
+              aria-label={isPinguPlaying ? 'Cacher Pingu' : 'Jouer avec Pingu'}
+              aria-pressed={isPinguPlaying}
+              aria-describedby={isPinguPlaying ? 'pingu-controls' : undefined}
+              onClick={() => setPinguPlaying((playing) => !playing)}
+              className="flex h-14 cursor-pointer items-center gap-2 rounded-full border-2 border-nuit-cyan bg-nuit-blue px-2 pr-4 text-left text-nuit-white shadow-[0_0_22px_#55cbd6,inset_0_0_12px_#3472be] transition-colors hover:bg-nuit-cyan/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nuit-white"
+            >
+              <PinguSprite className="h-12 w-12 shrink-0" frame={isPinguPlaying ? 3 : 0} />
+              <span className="font-display text-sm font-bold leading-tight sm:text-base">
+                <span className="sm:hidden">{isPinguPlaying ? 'Cacher' : 'Jouer'}</span>
+                <span className="hidden sm:inline">{isPinguPlaying ? 'Cacher Pingu' : 'Jouer avec Pingu'}</span>
+              </span>
+            </button>
+            {isPinguPlaying && (
+              <div id="pingu-controls" className="pointer-events-none absolute top-full right-0 mt-2 w-64 rounded-xl border border-nuit-cyan bg-nuit-night/95 p-4 text-sm text-nuit-white shadow-xl backdrop-blur-md sm:w-72">
+                <p className="m-0 mb-2 font-display font-bold text-nuit-yellow">Commandes de Pingu</p>
+                <p className="m-0 leading-6">← → ou Q / D : avancer<br />↑ ou Z : sauter<br />↓ ou S : descendre<br />Espace : interagir<br />Échap : cacher Pingu</p>
+              </div>
+            )}
+          </div>
         )}
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
-        <Outlet context={{ isPinguPlaying, setPinguPlaying } satisfies PinguControls} />
+        <Outlet context={{ isPinguPlaying, setPinguPlaying, pinguPositionRef } satisfies PinguControls} />
       </main>
       <footer className="relative z-40 shrink-0 border-t-2 border-nuit-yellow bg-[#0b1957]/95 px-4 py-4 text-center font-sans text-xs font-semibold tracking-[0.08em] uppercase shadow-[0_-8px_24px_rgba(255,218,71,.12)] backdrop-blur-md">
         <nav aria-label="Informations du site" className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">

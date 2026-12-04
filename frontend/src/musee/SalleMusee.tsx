@@ -14,7 +14,7 @@ import './musee.css';
 export default function SalleMusee({ epoque }: { epoque: Epoque }) {
   const roomRef = useRef<HTMLDivElement>(null);
   const [ouverte, setOuverte] = useState<Invention | null>(null);
-  const { isPinguPlaying, setPinguPlaying } = useOutletContext<PinguControls>();
+  const { isPinguPlaying, setPinguPlaying, pinguPositionRef } = useOutletContext<PinguControls>();
   const { Cadre, Decor } = epoque;
 
   const { pathname } = useLocation();
@@ -35,7 +35,7 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
 
       <ul className="salle__mur">
         {epoque.inventions.map((invention) => (
-          <li key={invention.id} data-pingu-surface="both">
+          <li key={invention.id} data-pingu-surface="both" data-pingu-interact="">
             <Cadre invention={invention} onClick={() => setOuverte(invention)} />
           </li>
         ))}
@@ -46,7 +46,7 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
         {suivante ? <Link data-pingu-interact="" to={suivante.chemin}>{suivante.titre} →</Link> : <span />}
       </nav>
 
-      {isPinguPlaying && <PinguGame mapRef={roomRef} jumpHeightRatio={0.48} onExit={() => setPinguPlaying(false)} />}
+      {isPinguPlaying && <PinguGame mapRef={roomRef} positionRef={pinguPositionRef} jumpHeightRatio={0.48} foreground onExit={() => setPinguPlaying(false)} />}
       {ouverte && <FicheInvention invention={ouverte} onClose={() => setOuverte(null)} />}
     </div>
   );

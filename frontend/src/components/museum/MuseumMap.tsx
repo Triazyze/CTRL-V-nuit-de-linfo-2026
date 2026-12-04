@@ -4,7 +4,7 @@ import type { PinguControls } from "../Layout";
 import { useCoffeeNavigate } from "../coffee/useCoffeeNavigate";
 import PinguGame from "../game-pinguin/PinguinGame";
 import MuseumMapArtwork from "./MuseumMapArtwork";
-import DraggableShakingImage from "../../pages/BugDraggableImage"; // Ajuste le chemin selon l'emplacement exact de ton fichier
+import DraggableShakingImage from "../../pages/BugDraggableImage";
 
 const galleries = [
   { number: "01", years: "2026 – 2031", path: "/2026-2031", color: "#b59aff", glow: "rgba(124,92,255,.65)", position: "0%" },
@@ -15,7 +15,7 @@ const galleries = [
 
 export default function MuseumMap() {
   const mapRef = useRef<HTMLElement>(null);
-  const { isPinguPlaying, setPinguPlaying } = useOutletContext<PinguControls>();
+  const { isPinguPlaying, setPinguPlaying, pinguPositionRef } = useOutletContext<PinguControls>();
   // Entrer dans une galerie passe par une pause café (machine Litha), puis la galerie s'affiche.
   const openGallery = useCoffeeNavigate();
 
@@ -29,7 +29,7 @@ export default function MuseumMap() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,15,68,.08)_0%,transparent_46%,rgba(7,15,69,.25)_100%)]" />
       <MuseumMapArtwork />
 
-    {/* Première statue à gauche (déplaçable) */}
+      {/* Première statue à gauche (déplaçable) */}
       <div className="absolute left-[6%] bottom-[12%] z-20" style={{ transform: 'translateX(-195px) translateY(-50px) scale(1.2)' }}>
         <DraggableShakingImage src="/Bug/statue.png" alt="Statue mystérieuse" />
       </div>
@@ -43,7 +43,6 @@ export default function MuseumMap() {
         />
       </div>
 
-      {/* Le reste de ton code de cartes et de navigation... */}
       <p className="pointer-events-none absolute inset-x-4 top-[8%] z-10 m-0 text-center font-display text-xl font-black tracking-[.04em] text-nuit-cream drop-shadow-[0_0_16px_#ffcc6a] lg:hidden">
         4 inventions · 4 époques
       </p>
@@ -90,7 +89,7 @@ export default function MuseumMap() {
       </Link>
 
       <div data-pingu-floor="" data-pingu-surface="top" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[2%] z-8 h-1 border-t border-nuit-cream/70 bg-nuit-yellow/80 shadow-[0_0_14px_#ffda47]" />
-      {isPinguPlaying && <PinguGame mapRef={mapRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}
+      {isPinguPlaying && <PinguGame mapRef={mapRef} positionRef={pinguPositionRef} jumpHeightRatio={0.45} foreground onExit={() => setPinguPlaying(false)} />}
     </section>
   );
 }
