@@ -1,13 +1,14 @@
-import CadreParDefaut from '../../musee/CadreParDefaut';
-import DecorParDefaut from '../../musee/DecorParDefaut';
 import type { Epoque } from '../../musee/types';
+import Cadre2036 from './Cadre';
+import Decor2036 from './Decor';
 import { inventions2036 } from './inventions';
+import './theme.css';
 
-// À personnaliser : remplace les inventions d'exemple, le Cadre, le Decor,
-// et ajoute une className (avec un theme.css importé ici) pour les couleurs.
 export const epoque2036: Epoque = {
   titre: '2036 – 2041',
+  sousTitre: 'Salle III · La grande sécheresse',
   inventions: inventions2036,
-  Cadre: CadreParDefaut,
-  Decor: DecorParDefaut,
+  Cadre: Cadre2036,
+  Decor: Decor2036,
+  className: 'epoque-2036',
 };
