@@ -1,13 +1,14 @@
-import CadreParDefaut from '../../musee/CadreParDefaut';
-import DecorParDefaut from '../../musee/DecorParDefaut';
-import { inventionsExemple } from '../../musee/exemple';
 import type { Epoque } from '../../musee/types';
+import Cadre2026 from './Cadre';
+import Decor2026 from './Decor';
+import { inventions2026 } from './inventions';
+import './theme.css';
 
-// À personnaliser : remplace les inventions d'exemple, le Cadre, le Decor,
-// et ajoute une className (avec un theme.css importé ici) pour les couleurs.
 export const epoque2026: Epoque = {
   titre: '2026 – 2031',
-  inventions: inventionsExemple(2026),
-  Cadre: CadreParDefaut,
-  Decor: DecorParDefaut,
+  sousTitre: 'Salle I · L’ère des IA',
+  inventions: inventions2026,
+  Cadre: Cadre2026,
+  Decor: Decor2026,
+  className: 'epoque-2026',
 };

@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
+import type { PinguControls } from '../components/Layout';
+import PinguGame from '../components/game-pinguin/PinguinGame';
 import FicheInvention from './FicheInvention';
 import { SALLES } from './salles';
 import type { Epoque, Invention } from './types';
@@ -10,7 +12,9 @@ import './musee.css';
  * Structure identique pour toutes les époques : seuls le Cadre, le Decor et le thème changent.
  */
 export default function SalleMusee({ epoque }: { epoque: Epoque }) {
+  const roomRef = useRef<HTMLDivElement>(null);
   const [ouverte, setOuverte] = useState<Invention | null>(null);
+  const { isPinguPlaying, setPinguPlaying } = useOutletContext<PinguControls>();
   const { Cadre, Decor } = epoque;
 
   const { pathname } = useLocation();
@@ -19,7 +23,7 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
   const suivante = index >= 0 && index < SALLES.length - 1 ? SALLES[index + 1] : undefined;
 
   return (
-    <div className={`salle ${epoque.className ?? ''}`}>
+    <div ref={roomRef} data-pingu-floor="" data-pingu-surface="bottom" className={`salle ${epoque.className ?? ''}`}>
       <div className="salle__decor" aria-hidden="true">
         <Decor />
       </div>
@@ -31,7 +35,7 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
 
       <ul className="salle__mur">
         {epoque.inventions.map((invention) => (
-          <li key={invention.id}>
+          <li key={invention.id} data-pingu-surface="both">
             <Cadre invention={invention} onClick={() => setOuverte(invention)} />
           </li>
         ))}
@@ -39,10 +43,10 @@ export default function SalleMusee({ epoque }: { epoque: Epoque }) {
 
       <nav className="salle__nav" aria-label="Changer de salle">
         {precedente ? <Link to={precedente.chemin}>← {precedente.titre}</Link> : <span />}
-        <Link to="/">Accueil</Link>
         {suivante ? <Link to={suivante.chemin}>{suivante.titre} →</Link> : <span />}
       </nav>
 
+      {isPinguPlaying && <PinguGame mapRef={roomRef} jumpHeightRatio={0.48} onExit={() => setPinguPlaying(false)} />}
       {ouverte && <FicheInvention invention={ouverte} onClose={() => setOuverte(null)} />}
     </div>
   );

@@ -14,7 +14,6 @@ import MiniJeu from './components/game-laser';
 
 // Une ligne par page : ajoute ta route ici.
 export const router = createBrowserRouter([
-  { path: '/jeux', element: <MiniJeu /> },
   {
     path: '/',
     element: <Layout />,
@@ -23,6 +22,7 @@ export const router = createBrowserRouter([
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
+      { path: 'jeux', element: <MiniJeu /> },
       // Les 4 salles du musée (l'ordre de visite est dans musee/salles.ts)
       { path: '2026-2031', element: <Salle2026 /> },
       { path: '2031-2036', element: <Salle2031 /> },

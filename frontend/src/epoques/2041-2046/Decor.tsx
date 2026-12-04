@@ -89,32 +89,17 @@ export default function Decor2041() {
       <div className="d2041__ciel" />
 
       <svg className="d2041__ville" viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <filter id="d2041-halo" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="6" result="flou" />
-            <feMerge>
-              <feMergeNode in="flou" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
         <Rangee immeubles={LOIN} couleur="#1b1236" />
-
-        {/* Panneau publicitaire géant */}
-        <g className="d2041__pub" filter="url(#d2041-halo)">
-          <rect x={1060} y={330} width={230} height={70} fill="none" stroke="#ff2bd6" strokeWidth={3} />
-          <text x={1175} y={362} textAnchor="middle" fill="#ff2bd6" fontSize={22} fontFamily="monospace">
-            AIR PUR · 42€/h
-          </text>
-          <text x={1175} y={388} textAnchor="middle" fill="#ff2bd6" fontSize={12} fontFamily="monospace">
-            respirez premium™
-          </text>
-        </g>
-
         <Rangee immeubles={MILIEU} couleur="#100b22" />
         <Rangee immeubles={PROCHE} couleur="#06050d" />
       </svg>
+
+      {/* Panneau publicitaire néon : en HTML (pas dans le SVG) pour le placer précisément
+          dans la zone libre entre les deux colonnes de cadres (voir .d2041__pub) */}
+      <div className="d2041__pub">
+        <span className="d2041__pub-titre">AIR PUR · 42€/h</span>
+        <span className="d2041__pub-slogan">respirez premium™</span>
+      </div>
 
       <div className="d2041__smog" />
 

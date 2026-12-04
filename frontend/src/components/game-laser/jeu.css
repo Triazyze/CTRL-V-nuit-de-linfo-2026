@@ -1,13 +1,14 @@
 .mini-jeu {
   box-sizing: border-box;
-  min-height: 100dvh;
+  flex: 1;
+  min-height: calc(100dvh - 141px);
   display: grid;
   grid-template-rows: auto minmax(200px, 1fr) auto;
   gap: 14px;
   padding: 16px clamp(12px, 3vw, 40px);
-  background: radial-gradient(ellipse at 50% 20%, #123343, #00131d 75%);
-  color: #edf7fc;
-  font-family: system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 18%, #2857b0, #111f52 78%);
+  color: var(--color-nuit-white);
+  font-family: var(--font-sans);
 }
 
 .entete-jeu {
@@ -19,12 +20,8 @@
 
 .entete-jeu h1 {
   margin: 0;
-  color: #fff1a1;
-  font: 600 clamp(1.25rem, 3vw, 1.85rem) Georgia, serif;
-}
-
-.retour-jeu {
-  color: #70f1ce;
+  color: var(--color-nuit-yellow);
+  font: 800 clamp(1.25rem, 3vw, 1.85rem) var(--font-display);
 }
 
 .infos-jeu {
@@ -57,7 +54,7 @@
   box-sizing: border-box;
   padding: 5px 8px;
   transform: translateX(-50%);
-  background: #00131deb;
+  background: #111f52eb;
   font-size: clamp(0.65rem, 1.4vw, 0.8rem);
   text-align: center;
   pointer-events: none;
@@ -92,7 +89,7 @@
   position: relative;
   box-sizing: border-box;
   width: min(100cqw - 6px, (100cqh - 6px) * 16 / 9);
-  outline: 2px solid #47717e;
+  outline: 2px solid #7ba7e7;
   overflow: hidden;
 }
 
@@ -116,14 +113,14 @@
   height: auto;
   cursor: crosshair;
   touch-action: none;
-  background-color: #1b424c;
+  background-color: #1c3c82;
 }
 
 .commandes-jeu {
   margin: 0;
   text-align: center;
   font-size: 0.9rem;
-  color: #b6d2de;
+  color: #d7e5ff;
 }
 
 .fin-jeu {
@@ -133,7 +130,7 @@
   place-content: center;
   justify-items: center;
   gap: 16px;
-  background: #00131de6;
+  background: #111f52e6;
   font-size: 1.25rem;
   font-weight: 700;
 }
